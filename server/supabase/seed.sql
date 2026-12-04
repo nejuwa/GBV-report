@@ -685,3 +685,24 @@ ON CONFLICT (id) DO UPDATE SET
   title_am = EXCLUDED.title_am,
   summary_am = EXCLUDED.summary_am,
   action_steps_am = EXCLUDED.action_steps_am;
+
+-- ----------------------------------------------------------------------------
+-- 4. Public One-Stop Center Coordinates (Shelters remain NULL for privacy)
+-- ----------------------------------------------------------------------------
+
+UPDATE public.organizations SET latitude = 9.0086, longitude = 38.7575 WHERE id = '10000000-0000-4000-8000-000000000005'; -- Gandhi Memorial OSC
+UPDATE public.organizations SET latitude = 8.8878, longitude = 38.7867 WHERE id = '10000000-0000-4000-8000-000000000006'; -- Tirunesh Beijing OSC
+UPDATE public.organizations SET latitude = 9.0436, longitude = 38.7689 WHERE id = '10000000-0000-4000-8000-000000000007'; -- Menelik II OSC
+UPDATE public.organizations SET latitude = 9.0188, longitude = 38.7533 WHERE id = '10000000-0000-4000-8000-000000000008'; -- Zewditu Memorial OSC
+UPDATE public.organizations SET latitude = 8.5414, longitude = 39.2689 WHERE id = '10000000-0000-4000-8000-000000000009'; -- Adama Hospital OSC
+UPDATE public.organizations SET latitude = 12.6075, longitude = 37.4664 WHERE id = '10000000-0000-4000-8000-000000000011'; -- Gondar OSC
+UPDATE public.organizations SET latitude = 11.5936, longitude = 37.3908 WHERE id = '10000000-0000-4000-8000-000000000012'; -- Bahir Dar Felege Hiwot OSC
+UPDATE public.organizations SET latitude = 11.1333, longitude = 39.6333 WHERE id = '10000000-0000-4000-8000-000000000013'; -- Dessie OSC
+UPDATE public.organizations SET latitude = 13.5047, longitude = 39.4614 WHERE id = '10000000-0000-4000-8000-000000000015'; -- Mekelle Ayder OSC
+UPDATE public.organizations SET latitude = 7.6736, longitude = 36.8542 WHERE id = '10000000-0000-4000-8000-000000000017'; -- Jimma OSC
+UPDATE public.organizations SET latitude = 9.0894, longitude = 36.5553 WHERE id = '10000000-0000-4000-8000-000000000018'; -- Nekemte Wollega OSC
+UPDATE public.organizations SET latitude = 7.0500, longitude = 38.4833 WHERE id = '10000000-0000-4000-8000-000000000020'; -- Hawassa OSC
+UPDATE public.organizations SET latitude = 6.4167, longitude = 38.3167 WHERE id = '10000000-0000-4000-8000-000000000023'; -- Dilla OSC
+UPDATE public.organizations SET latitude = 9.6009, longitude = 41.8501 WHERE id = '10000000-0000-4000-8000-000000000024'; -- Dire Dawa Dilchora OSC
+UPDATE public.organizations SET latitude = 9.3139, longitude = 42.1182 WHERE id = '10000000-0000-4000-8000-000000000026'; -- Harar Hiwot Fana OSC
+UPDATE public.organizations SET latitude = 11.6000, longitude = 40.0167 WHERE id = '10000000-0000-4000-8000-000000000027'; -- Chifra OSC

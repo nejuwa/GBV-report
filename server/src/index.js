@@ -4,12 +4,16 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import { supabaseAdmin } from './config/supabase.js';
+import { verifyEncryptionSelfTest } from './utils/fieldCrypto.js';
 import { privacyGuard } from './middleware/privacyGuard.js';
 import { generalApiLimiter } from './middleware/rateLimiter.js';
 import publicRoutes from './routes/publicRoutes.js';
+import evidenceRoutes from './routes/evidenceRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import sosRoutes from './routes/sosRoutes.js';
+import syncRoutes from './routes/syncRoutes.js';
 import responderRoutes from './routes/responderRoutes.js';
+import { runRetentionCleanup } from './jobs/retentionCleanup.js';
 
 const app = express();
 
@@ -30,40 +34,44 @@ app.use(privacyGuard);
 app.use('/api', generalApiLimiter);
 
 /**
- * Health check verifying Express server and Supabase PostgreSQL connectivity.
+ * Deep Health & Operational Readiness Probe:
+ * Verifies encryption_ready, database_ready, and storage_ready.
  */
 app.get('/api/health', async (_req, res) => {
+  const checks = {
+    encryption_ready: verifyEncryptionSelfTest(),
+    database_ready: false,
+    storage_ready: false,
+  };
+
   try {
-    const { error } = await supabaseAdmin
-      .from('support_resources')
-      .select('id')
-      .limit(1);
+    const [dbRes, storageRes] = await Promise.all([
+      supabaseAdmin.from('organizations').select('id').limit(1),
+      supabaseAdmin.storage.getBucket('case-evidence'),
+    ]);
 
-    if (error) {
-      return res.status(503).json({
-        status: 'degraded',
-        db: 'unreachable',
-      });
-    }
-
-    return res.status(200).json({
-      status: 'ok',
-      service: 'gasha-api',
-      db: 'connected',
-      timestamp: new Date().toISOString(),
-    });
+    checks.database_ready = !dbRes.error;
+    checks.storage_ready = !storageRes.error && Boolean(storageRes.data);
   } catch {
-    return res.status(503).json({
-      status: 'degraded',
-      db: 'unreachable',
-    });
+    // Keep failed check flags as false without leaking internals
   }
+
+  const allReady =
+    checks.encryption_ready && checks.database_ready && checks.storage_ready;
+
+  return res.status(allReady ? 200 : 503).json({
+    status: allReady ? 'healthy' : 'degraded',
+    checks,
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Side A Public & Zero-Login Survivor APIs
 app.use('/api', publicRoutes);
+app.use('/api', evidenceRoutes);
 app.use('/api', reportRoutes);
 app.use('/api', sosRoutes);
+app.use('/api/sync', syncRoutes);
 
 // Side B Responder Portal APIs
 app.use('/api/responder', responderRoutes);
@@ -95,6 +103,11 @@ const isDirectExecution =
 
 if (isDirectExecution) {
   const PORT = Number(process.env.PORT) || 5000;
+  const retentionTimer = setInterval(() => {
+    runRetentionCleanup();
+  }, 15 * 60 * 1000);
+  retentionTimer.unref();
+
   app.listen(PORT, () => {
     console.log(`Gasha API listening on port ${PORT}`);
   });

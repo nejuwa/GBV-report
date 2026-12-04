@@ -1,6 +1,7 @@
 import express from 'express';
 import { supabaseAdmin } from '../config/supabase.js';
 import { evaluateClinicalTriage } from '../utils/clinicalTriage.js';
+import { calculateHaversineKm } from '../utils/geoDistance.js';
 
 const router = express.Router();
 
@@ -147,6 +148,84 @@ router.get('/resources', async (req, res, next) => {
       resources,
       national_hotlines,
       fallback_facilities,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+/**
+ * GET /api/resources/nearest
+ * Haversine geospatial nearest-center lookup across public organizations.
+ */
+router.get('/resources/nearest', async (req, res, next) => {
+  try {
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const limitRaw = Number(req.query.limit ?? 3);
+    const limit = Number.isFinite(limitRaw)
+      ? Math.min(10, Math.max(1, Math.round(limitRaw)))
+      : 3;
+
+    if (
+      req.query.lat === undefined ||
+      req.query.lng === undefined ||
+      Number.isNaN(lat) ||
+      Number.isNaN(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return res.status(400).json({
+        error: 'Valid lat ([-90, 90]) and lng ([-180, 180]) query parameters are required.',
+      });
+    }
+
+    let query = supabaseAdmin
+      .from('organizations')
+      .select(
+        'id, name, org_type, region, city, subcity, contact_phone, is_24_7, pep_kits_in_stock, capacity_status, latitude, longitude'
+      )
+      .not('latitude', 'is', null)
+      .not('longitude', 'is', null);
+
+    if (req.query.pep_available === 'true' || req.query.service === 'pep_available') {
+      query = query.eq('pep_kits_in_stock', true);
+    }
+    if (req.query.legal_aid_available === 'true' || req.query.service === 'legal_aid_available') {
+      query = query.eq('org_type', 'legal_aid');
+    }
+    if (req.query.shelter_available === 'true' || req.query.service === 'shelter_available') {
+      query = query.eq('org_type', 'shelter');
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      return next(error);
+    }
+
+    const nearest_centers = (data || [])
+      .map((org) => ({
+        id: org.id,
+        name: org.name,
+        org_type: org.org_type,
+        region: org.region,
+        city: org.city,
+        subcity: org.subcity,
+        contact_phone: org.contact_phone,
+        tel_uri: `tel:${org.contact_phone}`,
+        is_24_7: org.is_24_7,
+        pep_kits_in_stock: org.pep_kits_in_stock,
+        capacity_status: org.capacity_status,
+        distance_km: calculateHaversineKm(lat, lng, org.latitude, org.longitude),
+      }))
+      .sort((a, b) => a.distance_km - b.distance_km)
+      .slice(0, limit);
+
+    return res.status(200).json({
+      origin: { lat, lng },
+      nearest_centers,
     });
   } catch (err) {
     return next(err);

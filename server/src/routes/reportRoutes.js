@@ -9,6 +9,7 @@ import {
   buildDecoyCasePayload,
 } from '../utils/caseCrypto.js';
 import { evaluateClinicalTriage } from '../utils/clinicalTriage.js';
+import { encryptField, decryptField } from '../utils/fieldCrypto.js';
 
 const router = express.Router();
 
@@ -30,6 +31,13 @@ const VALID_SITES = new Set([
   'world_of_work',
 ]);
 const VALID_URGENCIES = new Set(['critical', 'high', 'medium', 'low']);
+const VALID_CONSENT_SCOPES = new Set([
+  'medical_only',
+  'psychosocial',
+  'legal_aid',
+  'safe_shelter',
+  'police_protection',
+]);
 const SHA256_REGEX = /^[a-fA-F0-9]{64}$/;
 
 const REPORT_SELECT_FIELDS =
@@ -127,6 +135,9 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
       pin,
       duress_pin = null,
       safety_plan = null,
+      client_submission_id = null,
+      is_minor = false,
+      consent_scope = ['medical_only', 'psychosocial'],
     } = req.body || {};
 
     if (!VALID_REPORTER_TYPES.has(reporter_type)) {
@@ -140,6 +151,16 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
     }
     if (!VALID_URGENCIES.has(urgency_level)) {
       return res.status(400).json({ error: 'Invalid urgency_level.' });
+    }
+    if (
+      !Array.isArray(consent_scope) ||
+      consent_scope.length === 0 ||
+      consent_scope.some((c) => !VALID_CONSENT_SCOPES.has(c))
+    ) {
+      return res.status(400).json({
+        error:
+          'consent_scope must be a non-empty array of valid consent categories.',
+      });
     }
     if (typeof description_encrypted !== 'string' || !description_encrypted.trim()) {
       return res.status(400).json({
@@ -170,12 +191,35 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
       parsedIncidentTimestamp = dt.toISOString();
     }
 
+    const normalizedClientSubId =
+      typeof client_submission_id === 'string' && client_submission_id.trim()
+        ? client_submission_id.trim()
+        : null;
+
+    if (normalizedClientSubId) {
+      const { data: existingReport, error: existingErr } = await supabaseAdmin
+        .from('reports')
+        .select('case_code, status')
+        .eq('client_submission_id', normalizedClientSubId)
+        .maybeSingle();
+
+      if (!existingErr && existingReport) {
+        return res.status(200).json({
+          deduplicated: true,
+          case_code: existingReport.case_code,
+          status: existingReport.status,
+        });
+      }
+    }
+
     const triage = evaluateClinicalTriage({
       incident_type,
       incident_timestamp: parsedIncidentTimestamp,
       urgency_level,
       is_phone_monitored: Boolean(is_phone_monitored),
     });
+    const isMinor = Boolean(is_minor);
+    const effectiveUrgency = isMinor ? 'critical' : triage.effective_urgency;
 
     const pinHash = await hashPin(pin);
     const duressPinHash =
@@ -191,24 +235,27 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
     let createdReport = null;
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const candidateCaseCode = generateCaseCode();
+      const trimmedSafeWindow =
+        typeof safe_contact_window === 'string' && safe_contact_window.trim()
+          ? encryptField(safe_contact_window.trim(), candidateCaseCode)
+          : null;
       const insertPayload = {
         case_code: candidateCaseCode,
         pin_hash: pinHash,
         reporter_type,
         incident_type,
         site_of_violence,
-        urgency_level: triage.effective_urgency,
+        urgency_level: effectiveUrgency,
         region: normalizedRegion,
         city: normalizedCity,
         subcity: typeof subcity === 'string' && subcity.trim() ? subcity.trim() : null,
         incident_timestamp: parsedIncidentTimestamp,
         requires_pep_72h: triage.requires_pep_72h,
         is_phone_monitored: Boolean(is_phone_monitored),
-        safe_contact_window:
-          typeof safe_contact_window === 'string' && safe_contact_window.trim()
-            ? safe_contact_window.trim()
-            : null,
-        description_encrypted: description_encrypted.trim(),
+        is_minor: isMinor,
+        consent_scope,
+        safe_contact_window: trimmedSafeWindow,
+        description_encrypted: encryptField(description_encrypted.trim(), candidateCaseCode),
         description_iv:
           typeof description_iv === 'string' && description_iv.trim()
             ? description_iv.trim()
@@ -218,6 +265,9 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
 
       if (duressPinHash) {
         insertPayload.duress_pin_hash = duressPinHash;
+      }
+      if (normalizedClientSubId) {
+        insertPayload.client_submission_id = normalizedClientSubId;
       }
 
       let { data, error } = await supabaseAdmin
@@ -230,6 +280,8 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
 
       if (error && (error.code === '42703' || error.code === 'PGRST204')) {
         delete insertPayload.duress_pin_hash;
+        delete insertPayload.is_minor;
+        delete insertPayload.consent_scope;
         const retry = await supabaseAdmin
           .from('reports')
           .insert(insertPayload)
@@ -266,7 +318,10 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
     ) {
       const { error: planError } = await supabaseAdmin.from('safety_plans').insert({
         case_code: createdReport.case_code,
-        encrypted_payload: safety_plan.encrypted_payload.trim(),
+        encrypted_payload: encryptField(
+          safety_plan.encrypted_payload.trim(),
+          createdReport.case_code
+        ),
         encryption_iv: safety_plan.encryption_iv.trim(),
       });
       if (planError) {
@@ -277,11 +332,12 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
     return res.status(201).json({
       case_code: createdReport.case_code,
       status: createdReport.status,
-      urgency_level: triage.effective_urgency,
-      effective_urgency: triage.effective_urgency,
+      urgency_level: effectiveUrgency,
+      effective_urgency: effectiveUrgency,
       requires_pep_72h: createdReport.requires_pep_72h,
       pep_hours_remaining: triage.pep_hours_remaining,
       clinical_alert: triage.clinical_alert,
+      child_protection_flag: isMinor,
       is_phone_monitored: createdReport.is_phone_monitored,
       created_at: createdReport.created_at,
     });
@@ -319,7 +375,7 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
       supabaseAdmin
         .from('referrals')
         .select(
-          'id, service_needed, status, sla_deadline, organizations(name, org_type, contact_phone)'
+          'id, service_needed, status, sla_deadline, organizations!referrals_to_organization_id_fkey(name, org_type, contact_phone)'
         )
         .eq('report_id', report.id)
         .order('created_at', { ascending: false }),
@@ -331,6 +387,11 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
     if (referralsRes.error) {
       return next(referralsRes.error);
     }
+
+    const decryptedMessages = (messagesRes.data || []).map((msg) => ({
+      ...msg,
+      message_body: decryptField(msg.message_body, report.case_code),
+    }));
 
     return res.status(200).json({
       mode: 'primary',
@@ -345,12 +406,12 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
         subcity: report.subcity,
         requires_pep_72h: report.requires_pep_72h,
         is_phone_monitored: report.is_phone_monitored,
-        safe_contact_window: report.safe_contact_window,
-        description_encrypted: report.description_encrypted,
+        safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
+        description_encrypted: decryptField(report.description_encrypted, report.case_code),
         status: report.status,
         created_at: report.created_at,
       },
-      messages: messagesRes.data || [],
+      messages: decryptedMessages,
       referrals: referralsRes.data || [],
     });
   } catch (err) {
@@ -405,7 +466,7 @@ router.post('/reports/unlock', strictAuthLimiter, async (req, res, next) => {
         supabaseAdmin
           .from('referrals')
           .select(
-            'id, service_needed, status, sla_deadline, accepted_at, sla_breached, created_at, organizations(name, org_type)'
+            'id, service_needed, status, sla_deadline, accepted_at, sla_breached, created_at, organizations!referrals_to_organization_id_fkey(name, org_type)'
           )
           .eq('report_id', report.id)
           .order('created_at', { ascending: false }),
@@ -508,7 +569,7 @@ router.post('/reports/:caseCode/messages', strictAuthLimiter, async (req, res, n
         report_id: authResult.report.id,
         sender_type: 'survivor',
         responder_id: null,
-        message_body: message_body.trim(),
+        message_body: encryptField(message_body.trim(), authResult.report.case_code),
       })
       .select('id, sender_type, message_body, is_read, created_at')
       .single();
@@ -517,7 +578,12 @@ router.post('/reports/:caseCode/messages', strictAuthLimiter, async (req, res, n
       return next(error);
     }
 
-    return res.status(201).json({ message: data });
+    return res.status(201).json({
+      message: {
+        ...data,
+        message_body: decryptField(data.message_body, authResult.report.case_code),
+      },
+    });
   } catch (err) {
     return next(err);
   }
@@ -628,7 +694,10 @@ router.put('/reports/:caseCode/safety-plan', strictAuthLimiter, async (req, res,
       .upsert(
         {
           case_code: authResult.report.case_code,
-          encrypted_payload: encrypted_payload.trim(),
+          encrypted_payload: encryptField(
+            encrypted_payload.trim(),
+            authResult.report.case_code
+          ),
           encryption_iv: encryption_iv.trim(),
         },
         { onConflict: 'case_code' }
@@ -692,7 +761,13 @@ router.post(
         });
       }
 
-      return res.status(200).json(data);
+      return res.status(200).json({
+        ...data,
+        encrypted_payload: decryptField(
+          data.encrypted_payload,
+          authResult.report.case_code
+        ),
+      });
     } catch (err) {
       return next(err);
     }

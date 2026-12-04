@@ -794,3 +794,55 @@ CREATE INDEX IF NOT EXISTS idx_sos_beacons_token_active
 ALTER TABLE public.sos_beacons ENABLE ROW LEVEL SECURITY;
 
 GRANT ALL ON public.sos_beacons TO service_role;
+
+-- ----------------------------------------------------------------------------
+-- 7. Phase 6.5: Evidence Vault, Offline Sync, Case Claim, SLA Escalation & Geo
+-- ----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS public.case_evidence (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  case_code text NOT NULL REFERENCES public.reports(case_code) ON DELETE CASCADE,
+  storage_path text NOT NULL UNIQUE,
+  file_category text NOT NULL CHECK (
+    file_category IN (
+      'photo',
+      'screenshot',
+      'audio',
+      'medical_document',
+      'police_document'
+    )
+  ),
+  mime_type text NOT NULL,
+  byte_size integer NOT NULL CHECK (byte_size > 0 AND byte_size <= 10485760),
+  sha256_hash text NOT NULL,
+  exif_stripped boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_case_evidence_case_code
+  ON public.case_evidence (case_code, created_at DESC);
+
+ALTER TABLE public.case_evidence ENABLE ROW LEVEL SECURITY;
+
+GRANT ALL PRIVILEGES ON TABLE public.case_evidence TO service_role;
+
+ALTER TABLE public.reports
+  ADD COLUMN IF NOT EXISTS client_submission_id text UNIQUE,
+  ADD COLUMN IF NOT EXISTS assigned_responder_id uuid REFERENCES public.responders(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
+
+ALTER TABLE public.referrals
+  ADD COLUMN IF NOT EXISTS escalated_at timestamptz,
+  ADD COLUMN IF NOT EXISTS escalated_to_organization_id uuid REFERENCES public.organizations(id) ON DELETE SET NULL;
+
+ALTER TABLE public.organizations
+  ADD COLUMN IF NOT EXISTS latitude double precision,
+  ADD COLUMN IF NOT EXISTS longitude double precision;
+
+-- ----------------------------------------------------------------------------
+-- 8. Survivor Consent-Scope Enforcement & Minor Protection Triage
+-- ----------------------------------------------------------------------------
+
+ALTER TABLE public.reports
+  ADD COLUMN IF NOT EXISTS is_minor boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS consent_scope text[] NOT NULL DEFAULT ARRAY['medical_only', 'psychosocial']::text[];

@@ -3,6 +3,8 @@ import express from 'express';
 import { supabaseAdmin } from '../config/supabase.js';
 import { generalApiLimiter, strictAuthLimiter } from '../middleware/rateLimiter.js';
 import { verifyPin } from '../utils/caseCrypto.js';
+import { calculateHaversineKm } from '../utils/geoDistance.js';
+import { encryptField, decryptField } from '../utils/fieldCrypto.js';
 
 const router = express.Router();
 
@@ -54,6 +56,33 @@ const EMERGENCY_HOTLINES = [
 ];
 
 const HOTLINE_NUMBERS = ['991', '907', '7711', '952'];
+
+async function findNearestOneStopCenter(lat, lng) {
+  const { data, error } = await supabaseAdmin
+    .from('organizations')
+    .select('name, city, contact_phone, latitude, longitude')
+    .or('org_type.eq.one_stop_center,pep_kits_in_stock.eq.true')
+    .not('latitude', 'is', null)
+    .not('longitude', 'is', null);
+
+  if (error || !data || data.length === 0) {
+    return null;
+  }
+
+  let best = null;
+  for (const org of data) {
+    const distance_km = calculateHaversineKm(lat, lng, org.latitude, org.longitude);
+    if (!best || distance_km < best.distance_km) {
+      best = {
+        name: org.name,
+        city: org.city,
+        contact_phone: org.contact_phone,
+        distance_km,
+      };
+    }
+  }
+  return best;
+}
 
 /**
  * GET /api/sos/quick-dial
@@ -179,6 +208,7 @@ router.post('/sos/beacon', strictAuthLimiter, async (req, res, next) => {
 
     const beacon_token = crypto.randomBytes(24).toString('base64url');
     const expires_at = new Date(Date.now() + clampedMinutes * 60 * 1000).toISOString();
+    const encryptedNote = safeNote ? encryptField(safeNote, beacon_token) : null;
 
     const { error } = await supabaseAdmin.from('sos_beacons').insert({
       beacon_token,
@@ -189,7 +219,7 @@ router.post('/sos/beacon', strictAuthLimiter, async (req, res, next) => {
         typeof accuracy_meters === 'number' && Number.isFinite(accuracy_meters)
           ? accuracy_meters
           : null,
-      note: safeNote,
+      note: encryptedNote,
       is_active: true,
       expires_at,
     });
@@ -198,11 +228,14 @@ router.post('/sos/beacon', strictAuthLimiter, async (req, res, next) => {
       return next(error);
     }
 
+    const nearest_one_stop_center = await findNearestOneStopCenter(latitude, longitude);
+
     return res.status(201).json({
       beacon_token,
       share_path: `/sos/${beacon_token}`,
       expires_at,
       emergency_hotlines: HOTLINE_NUMBERS,
+      nearest_one_stop_center,
     });
   } catch (err) {
     return next(err);
@@ -242,14 +275,20 @@ router.get('/sos/beacon/:token', generalApiLimiter, async (req, res, next) => {
       });
     }
 
+    const nearest_one_stop_center = await findNearestOneStopCenter(
+      beacon.latitude,
+      beacon.longitude
+    );
+
     return res.status(200).json({
       latitude: beacon.latitude,
       longitude: beacon.longitude,
       accuracy_meters: beacon.accuracy_meters,
-      note: beacon.note,
+      note: beacon.note ? decryptField(beacon.note, token) : null,
       expires_at: beacon.expires_at,
       created_at: beacon.created_at,
       emergency_hotlines: HOTLINE_NUMBERS,
+      nearest_one_stop_center,
     });
   } catch (err) {
     return next(err);

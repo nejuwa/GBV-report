@@ -3,6 +3,7 @@ import { supabaseAdmin } from '../config/supabase.js';
 import { generalApiLimiter } from '../middleware/rateLimiter.js';
 import { requireResponderAuth, requireRoles } from '../middleware/responderAuth.js';
 import { logResponderAudit } from '../utils/auditLogger.js';
+import { encryptField, decryptField } from '../utils/fieldCrypto.js';
 
 const router = express.Router();
 
@@ -39,6 +40,14 @@ const VALID_SERVICES = new Set([
   'police_protection',
   'livelihood_reintegration',
 ]);
+
+const SERVICE_REQUIRED_CONSENT = {
+  emergency_medical_pep: 'medical_only',
+  psychosocial: 'psychosocial',
+  legal_aid: 'legal_aid',
+  safe_shelter: 'safe_shelter',
+  police_protection: 'police_protection',
+};
 
 const SAFE_REPORT_COLUMNS =
   'id, case_code, reporter_type, incident_type, site_of_violence, urgency_level, region, city, subcity, incident_timestamp, requires_pep_72h, is_phone_monitored, safe_contact_window, description_encrypted, description_iv, status, created_at, updated_at';
@@ -179,6 +188,8 @@ router.get('/queue', requireRoles(...CASE_RESPONDER_ROLES), async (req, res, nex
 
     const queue = reports.map((report) => ({
       ...report,
+      description_encrypted: decryptField(report.description_encrypted, report.case_code),
+      safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
       active_sos_beacons: beaconsByCase.get(report.case_code) || [],
     }));
 
@@ -242,10 +253,21 @@ router.get(
         metadata: { case_code: report.case_code, role: req.responder.role },
       });
 
+      const decryptedReport = {
+        ...report,
+        description_encrypted: decryptField(report.description_encrypted, report.case_code),
+        safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
+      };
+
+      const decryptedMessages = (messagesRes.data || []).map((msg) => ({
+        ...msg,
+        message_body: decryptField(msg.message_body, report.case_code),
+      }));
+
       return res.status(200).json({
-        report,
-        safety_lock: buildSafetyLock(report),
-        messages: messagesRes.data || [],
+        report: decryptedReport,
+        safety_lock: buildSafetyLock(decryptedReport),
+        messages: decryptedMessages,
         referrals: referralsRes.data || [],
         active_sos_beacons: activeBeacons,
       });
@@ -357,7 +379,7 @@ router.post(
           report_id: report.id,
           sender_type: 'responder',
           responder_id: req.responder.id,
-          message_body: message_body.trim(),
+          message_body: encryptField(message_body.trim(), report.case_code),
         })
         .select('id, sender_type, responder_id, message_body, is_read, created_at')
         .single();
@@ -374,7 +396,12 @@ router.post(
         metadata: { case_code: report.case_code },
       });
 
-      return res.status(201).json({ message });
+      return res.status(201).json({
+        message: {
+          ...message,
+          message_body: decryptField(message.message_body, report.case_code),
+        },
+      });
     } catch (err) {
       return next(err);
     }
@@ -403,7 +430,7 @@ router.post(
       const [reportRes, orgRes] = await Promise.all([
         supabaseAdmin
           .from('reports')
-          .select('id, case_code, status')
+          .select('id, case_code, status, consent_scope')
           .eq('case_code', caseCode)
           .maybeSingle(),
         supabaseAdmin
@@ -425,6 +452,30 @@ router.post(
       if (!orgRes.data || orgRes.data.accepts_referrals !== true) {
         return res.status(400).json({
           error: 'Target organization not found or does not accept referrals.',
+        });
+      }
+
+      const requiredConsent = SERVICE_REQUIRED_CONSENT[service_needed];
+      const grantedScopes = reportRes.data.consent_scope;
+      if (
+        requiredConsent &&
+        Array.isArray(grantedScopes) &&
+        !grantedScopes.includes(requiredConsent)
+      ) {
+        await logResponderAudit({
+          responderId: req.responder.id,
+          action: 'BLOCKED_UNCONSENTED_REFERRAL',
+          targetTable: 'referrals',
+          targetId: reportRes.data.id,
+          metadata: {
+            case_code: reportRes.data.case_code,
+            service_needed,
+            required_consent: requiredConsent,
+          },
+        });
+        return res.status(403).json({
+          error:
+            'Survivor has not consented to this referral category. Obtain explicit consent via in-app inbox first.',
         });
       }
 
@@ -568,5 +619,287 @@ router.get('/analytics', async (_req, res, next) => {
     return next(err);
   }
 });
+
+/**
+ * PATCH /api/responder/reports/:caseCode/claim
+ * Atomically claims an unclaimed report for req.responder.id.
+ * Returns 409 Conflict if already claimed by another active responder (unless super_admin or ?force=true).
+ */
+router.patch(
+  '/reports/:caseCode/claim',
+  requireRoles(...CASE_RESPONDER_ROLES),
+  async (req, res, next) => {
+    try {
+      const caseCode = String(req.params.caseCode || '').trim().toUpperCase();
+      const force = req.query.force === 'true' && req.responder.role === 'super_admin';
+
+      const { data: existing, error: findErr } = await supabaseAdmin
+        .from('reports')
+        .select('id, case_code, assigned_responder_id, claimed_at')
+        .eq('case_code', caseCode)
+        .maybeSingle();
+
+      if (findErr) {
+        return next(findErr);
+      }
+      if (!existing) {
+        return res.status(404).json({ error: 'Case not found' });
+      }
+
+      if (
+        existing.assigned_responder_id &&
+        existing.assigned_responder_id !== req.responder.id &&
+        !force
+      ) {
+        return res.status(409).json({
+          error: 'Case is currently claimed by another responder',
+          assigned_responder_id: existing.assigned_responder_id,
+        });
+      }
+
+      const claimedAt = new Date().toISOString();
+      const { data: report, error: updateErr } = await supabaseAdmin
+        .from('reports')
+        .update({
+          assigned_responder_id: req.responder.id,
+          claimed_at: claimedAt,
+        })
+        .eq('id', existing.id)
+        .select(SAFE_REPORT_COLUMNS + ', assigned_responder_id, claimed_at')
+        .single();
+
+      if (updateErr) {
+        return next(updateErr);
+      }
+
+      await logResponderAudit({
+        responderId: req.responder.id,
+        action: 'CLAIM_CASE',
+        targetTable: 'reports',
+        targetId: report.id,
+        metadata: { case_code: report.case_code, force },
+      });
+
+      return res.status(200).json({ report });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * POST /api/responder/staff
+ * Provisions a verified responder account in Supabase Auth and public.responders (super_admin only).
+ */
+router.post('/staff', requireRoles('super_admin'), async (req, res, next) => {
+  try {
+    const {
+      email,
+      password,
+      full_name,
+      role,
+      organization_id = null,
+    } = req.body || {};
+
+    const VALID_ROLES = new Set([
+      'super_admin',
+      'case_worker',
+      'medical_officer',
+      'legal_officer',
+      'policy_analyst',
+    ]);
+
+    if (!email || !password || !full_name || !VALID_ROLES.has(role)) {
+      return res.status(400).json({
+        error: 'email, password, full_name, and a valid role are required.',
+      });
+    }
+
+    const { data: authData, error: authErr } =
+      await supabaseAdmin.auth.admin.createUser({
+        email: String(email).trim(),
+        password: String(password),
+        email_confirm: true,
+      });
+
+    if (authErr || !authData?.user) {
+      return res.status(400).json({
+        error: authErr?.message || 'Failed to provision auth user.',
+      });
+    }
+
+    const { data: responder, error: insertErr } = await supabaseAdmin
+      .from('responders')
+      .insert({
+        auth_user_id: authData.user.id,
+        full_name: String(full_name).trim(),
+        role,
+        organization_id: organization_id || null,
+        is_2fa_enabled: true,
+        is_active: true,
+      })
+      .select('id, auth_user_id, full_name, role, organization_id, is_2fa_enabled, is_active, created_at')
+      .single();
+
+    if (insertErr) {
+      await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      return next(insertErr);
+    }
+
+    await logResponderAudit({
+      responderId: req.responder.id,
+      action: 'PROVISION_RESPONDER',
+      targetTable: 'responders',
+      targetId: responder.id,
+      metadata: { role, organization_id },
+    });
+
+    return res.status(201).json({ responder });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+/**
+ * PATCH /api/responder/staff/:responderId
+ * Updates responder active status, role, or 2FA flag (super_admin only).
+ */
+router.patch(
+  '/staff/:responderId',
+  requireRoles('super_admin'),
+  async (req, res, next) => {
+    try {
+      const { responderId } = req.params;
+      const { is_active, role, is_2fa_enabled } = req.body || {};
+
+      const updates = {};
+      if (typeof is_active === 'boolean') updates.is_active = is_active;
+      if (typeof is_2fa_enabled === 'boolean') updates.is_2fa_enabled = is_2fa_enabled;
+      if (typeof role === 'string') updates.role = role;
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'No valid fields provided to update.' });
+      }
+
+      const { data: responder, error } = await supabaseAdmin
+        .from('responders')
+        .update(updates)
+        .eq('id', responderId)
+        .select('id, full_name, role, organization_id, is_2fa_enabled, is_active, updated_at')
+        .maybeSingle();
+
+      if (error) {
+        return next(error);
+      }
+      if (!responder) {
+        return res.status(404).json({ error: 'Responder not found' });
+      }
+
+      await logResponderAudit({
+        responderId: req.responder.id,
+        action: 'UPDATE_RESPONDER_STAFF',
+        targetTable: 'responders',
+        targetId: responder.id,
+        metadata: updates,
+      });
+
+      return res.status(200).json({ responder });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * GET /api/responder/sla-alerts
+ * Flags and returns all pending referrals whose 30-minute SLA deadline has passed.
+ */
+router.get(
+  '/sla-alerts',
+  requireRoles(...CASE_RESPONDER_ROLES),
+  async (_req, res, next) => {
+    try {
+      const nowIso = new Date().toISOString();
+
+      await supabaseAdmin
+        .from('referrals')
+        .update({ sla_breached: true })
+        .eq('status', 'pending')
+        .lt('sla_deadline', nowIso)
+        .eq('sla_breached', false);
+
+      const { data: alerts, error } = await supabaseAdmin
+        .from('referrals')
+        .select(
+          'id, report_id, to_organization_id, service_needed, status, sla_deadline, sla_breached, escalated_at, escalated_to_organization_id, organizations!referrals_to_organization_id_fkey(name, city, contact_phone)'
+        )
+        .eq('status', 'pending')
+        .lt('sla_deadline', nowIso)
+        .order('sla_deadline', { ascending: true });
+
+      if (error) {
+        return next(error);
+      }
+
+      return res.status(200).json({
+        count: (alerts || []).length,
+        sla_alerts: alerts || [],
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+/**
+ * POST /api/responder/referrals/:referralId/escalate
+ * Re-routes a breached referral to a backup organization.
+ */
+router.post(
+  '/referrals/:referralId/escalate',
+  requireRoles(...CASE_RESPONDER_ROLES),
+  async (req, res, next) => {
+    try {
+      const { referralId } = req.params;
+      const { escalated_to_organization_id } = req.body || {};
+
+      if (!escalated_to_organization_id) {
+        return res.status(400).json({
+          error: 'escalated_to_organization_id is required.',
+        });
+      }
+
+      const { data: referral, error } = await supabaseAdmin
+        .from('referrals')
+        .update({
+          escalated_to_organization_id,
+          escalated_at: new Date().toISOString(),
+          sla_breached: true,
+        })
+        .eq('id', referralId)
+        .select('*')
+        .maybeSingle();
+
+      if (error) {
+        return next(error);
+      }
+      if (!referral) {
+        return res.status(404).json({ error: 'Referral not found' });
+      }
+
+      await logResponderAudit({
+        responderId: req.responder.id,
+        action: 'ESCALATE_REFERRAL',
+        targetTable: 'referrals',
+        targetId: referral.id,
+        metadata: { escalated_to_organization_id },
+      });
+
+      return res.status(200).json({ referral });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 export default router;
