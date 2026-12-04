@@ -1,0 +1,14 @@
+# Project Rules: Gasha (Smart Calc) — GBV Reporting & Support Platform
+- **Scope:** Web-only PWA (React + TypeScript + Vite + Tailwind CSS v4) and Node.js + Express.js REST API (`"type": "module"`) backed by PostgreSQL via Supabase. Strictly NO USSD or SMS gateways.
+- **Privacy & Zero-Knowledge Rules (SRS NFR-1 & NFR-2):**
+  - Zero login/account required for Side A (Survivors & Bystanders).
+  - Strip/never log IP addresses, User-Agents, GPS coordinates unless explicitly submitted in a report, or raw 4-digit PINs.
+  - Hash all 4-digit tracking PINs with `bcrypt` (12 salt rounds) before DB storage.
+  - Client-side AES-256-GCM encryption + SHA-256 integrity hashing for evidence files; backend stores only encrypted metadata and Supabase Storage references.
+- **Safety & Clinical Rules (SRS FR-A & FR-B):**
+  - Dual-PIN Coercion Defense is handled client-side (Decoy PIN vs. Real Vault PIN); backend must never expose whether a device has a vault.
+  - Monitored-Phone Safety Lock (`is_phone_monitored = true`) forces silent in-app inbox messaging and blocks outbound phone/SMS triggers on Side B.
+  - 72-Hour HIV PEP Critical Alert triggers automatically when sexual violence occurred within <= 72 hours.
+  - 30-Minute SLA Referral Timer enforced on every responder-to-organization handoff.
+  - Policy Analytics strictly enforces `k >= 10` anonymity (`HAVING COUNT(*) >= 10`).
+- **Verification:** Always generate an Implementation Plan Artifact before writing files, and verify endpoints with automated smoke tests before finishing.
