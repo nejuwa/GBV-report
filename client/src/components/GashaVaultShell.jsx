@@ -81,7 +81,7 @@ export default function GashaVaultShell() {
         className="sticky top-0 z-40 border-b backdrop-blur-md"
       >
         {/* Top Utility Row */}
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-6">
           <div className="flex shrink-0 items-center gap-2 sm:min-w-0 sm:shrink sm:gap-2.5">
             <img
               src="/images/gasha-logo.svg"
@@ -121,7 +121,7 @@ export default function GashaVaultShell() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* 3-Mode Theme Switcher (System | Light | Dark) */}
             <div
               role="group"
@@ -151,7 +151,7 @@ export default function GashaVaultShell() {
                           }
                         : { color: 'var(--text-muted)' }
                     }
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 font-medium transition sm:px-2.5"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-1.5 py-1 font-medium transition sm:px-2.5"
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span className="hidden lg:inline">{label}</span>
@@ -180,7 +180,7 @@ export default function GashaVaultShell() {
                       }
                     : { color: 'var(--text-secondary)' }
                 }
-                className="rounded-full px-2.5 py-1 transition-colors duration-150"
+                className="rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
               >
                 EN
               </span>
@@ -193,7 +193,7 @@ export default function GashaVaultShell() {
                       }
                     : { color: 'var(--text-secondary)' }
                 }
-                className="rounded-full px-2.5 py-1 transition-colors duration-150"
+                className="rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
               >
                 አማ
               </span>
@@ -210,7 +210,7 @@ export default function GashaVaultShell() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-all duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle-hover)] sm:px-3"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1.5 text-xs font-medium transition-all duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle-hover)] sm:px-3"
             >
               {discreetAudioMode ? (
                 <>
@@ -230,7 +230,7 @@ export default function GashaVaultShell() {
               type="button"
               onClick={triggerPanicExit}
               aria-label={t.panicExit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:px-3.5"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:gap-1.5 sm:px-3.5"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="sm:hidden">ESC</span>

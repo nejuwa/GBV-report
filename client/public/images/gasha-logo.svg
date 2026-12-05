@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <defs>
     <clipPath id="gasha-shield-clip">
-      <path d="M50 6 C68 6, 84 13, 91 21 C92 52, 79 81, 50 94 C21 81, 8 52, 9 21 C16 13, 32 6, 50 6 Z" />
+      <path d="M50 5 C63 11, 77 14, 90 15.5 C90 49, 77 77, 50 95 C23 77, 10 49, 10 15.5 C23 14, 37 11, 50 5 Z" />
     </clipPath>
     <linearGradient id="gasha-shield-grad" x1="15%" y1="6%" x2="82%" y2="96%">
       <stop offset="0%" stop-color="#7c2d12" />
       <stop offset="46%" stop-color="#ea580c" />
       <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+    <linearGradient id="gasha-shield-border" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#9a3412" />
+      <stop offset="50%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#fdba74" />
     </linearGradient>
     <linearGradient id="gasha-hair-wave-1" x1="20%" y1="15%" x2="55%" y2="95%">
       <stop offset="0%" stop-color="#fed7aa" stop-opacity="0.16" />
@@ -47,4 +52,12 @@
       opacity="0.7"
     />
   </g>
+
+  <!-- Crisp Modern Shield Outer Border -->
+  <path
+    d="M50 5 C63 11, 77 14, 90 15.5 C90 49, 77 77, 50 95 C23 77, 10 49, 10 15.5 C23 14, 37 11, 50 5 Z"
+    stroke="url(#gasha-shield-border)"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+  />
 </svg>
