@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <clipPath id="gasha-shield-clip">
+      <path d="M50 5 C63 11, 77 14, 90 15.5 C90 49, 77 77, 50 95 C23 77, 10 49, 10 15.5 C23 14, 37 11, 50 5 Z" />
+    </clipPath>
+    <linearGradient id="gasha-shield-grad" x1="15%" y1="6%" x2="82%" y2="96%">
+      <stop offset="0%" stop-color="#7c2d12" />
+      <stop offset="46%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+    <linearGradient id="gasha-shield-border" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#9a3412" />
+      <stop offset="50%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#fdba74" />
+    </linearGradient>
+    <linearGradient id="gasha-hair-wave-1" x1="20%" y1="15%" x2="55%" y2="95%">
+      <stop offset="0%" stop-color="#fed7aa" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#ffedd5" stop-opacity="0.42" />
+    </linearGradient>
+    <linearGradient id="gasha-hair-wave-2" x1="35%" y1="10%" x2="65%" y2="92%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#fed7aa" stop-opacity="0.30" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#gasha-shield-clip)">
+    <!-- Base Shield Gradient -->
+    <rect x="0" y="0" width="100" height="100" fill="url(#gasha-shield-grad)" />
+
+    <!-- Flowing Layered Hair Waves -->
+    <path
+      d="M44 6 C35 28, 17 53, 32 88 L50 96 C32 63, 44 35, 58 8 Z"
+      fill="url(#gasha-hair-wave-1)"
+    />
+    <path
+      d="M55 8 C47 30, 34 54, 46 90 L58 93 C44 65, 53 38, 66 11 Z"
+      fill="url(#gasha-hair-wave-2)"
+    />
+
+    <!-- Woman Side Profile Silhouette -->
+    <path
+      d="M64 16 C66 23, 67 29, 67 34 L73 43.5 C74 45.2, 73 46.8, 70.5 47.6 C72.2 49.4, 72.2 51.2, 70.3 52.5 C71.6 53.8, 71.2 55.8, 69.2 56.8 C69.4 60.5, 66.5 63.2, 61.5 63.2 C54.8 63.2, 51.8 67.4, 54.8 72.5 C57.8 77.6, 65.5 82.5, 73 88.5 L66 93 C55.5 83.5, 47 75.5, 47 64.5 C47 53.5, 55.2 43.5, 61 31.5 C63.8 25.6, 64.8 20.5, 64 16 Z"
+      fill="#ffffff"
+    />
+
+    <!-- Subtle Lash Hint -->
+    <path
+      d="M66.2 36.2 C67.4 37.2, 68.8 37.3, 69.8 36.7"
+      stroke="#ea580c"
+      stroke-width="1.15"
+      stroke-linecap="round"
+      opacity="0.7"
+    />
+  </g>
+
+  <!-- Crisp Modern Shield Outer Border -->
+  <path
+    d="M50 5 C63 11, 77 14, 90 15.5 C90 49, 77 77, 50 95 C23 77, 10 49, 10 15.5 C23 14, 37 11, 50 5 Z"
+    stroke="url(#gasha-shield-border)"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+  />
+</svg>

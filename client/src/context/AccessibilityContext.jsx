@@ -16,7 +16,7 @@ import {
 const TRANSLATIONS = {
   en: {
     appName: 'Smart Calc',
-    vaultTitle: 'Gasha Safe Space',
+    vaultTitle: 'ጋሻ Safe Space',
     panicExit: 'AC / Exit (ESC)',
     headphonesOn: 'Read Aloud: ON',
     headphonesOff: 'Read Aloud: OFF',
@@ -76,7 +76,7 @@ const TRANSLATIONS = {
   },
   om: {
     appName: 'Smart Calc',
-    vaultTitle: 'Iddoo Nageenyaa Gaashaa',
+    vaultTitle: 'ጋሻ Iddoo Nageenyaa',
     panicExit: 'AC / Ba\'i (ESC)',
     headphonesOn: 'Sagaleen Dubbisuu: Banaa',
     headphonesOff: 'Sagaleen Dubbisuu: Cufaa',
