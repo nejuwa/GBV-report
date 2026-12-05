@@ -10,35 +10,34 @@ import {
 } from '../data/ethiopiaGbvStats.js';
 
 export default function GbvOverviewDashboard() {
-  const { language } = useAccessibility();
+  const { tr, pick } = useAccessibility();
   const { setActiveTab } = useVault();
   const [expandedForm, setExpandedForm] = useState('ipv');
-  const isAm = language === 'am';
 
   const comparisonRows = [
     {
-      label: isAm ? 'የሴት ልጅ ግርዛት (2016 vs 2024–25)' : 'FGM/C Prevalence (2016 vs. 2024–25)',
-      value: isAm ? 'ከ65% ወደ 48.5% ቀንሷል' : 'Declined from 65% to 48.5% (EDHS)',
+      label: tr('FGM/C Prevalence (2016 vs. 2024–25)', 'የሴት ልጅ ግርዛት (2016 vs 2024–25)', 'Dhaqna Qabaa (2016 vs 2024–25)'),
+      value: tr('Declined from 65% to 48.5% (EDHS)', 'ከ65% ወደ 48.5% ቀንሷል', '65% irraa gara 48.5%tti gadi bu\u2019eera (EDHS)'),
     },
     {
-      label: isAm ? 'የሴቶች የግል ስልክ ባለቤትነት' : 'Women Personal Mobile Ownership',
+      label: tr('Women Personal Mobile Ownership', 'የሴቶች የግል ስልክ ባለቤትነት', 'Abbummaa Bilbila Dhuunfaa Dubartootaa'),
       value: '44.4% – 53.8% (EDHS / UN Women)',
     },
     {
-      label: isAm ? 'የሴቶች የበይነመረብ ተጠቃሚነት' : 'Women Internet Usage',
+      label: tr('Women Internet Usage', 'የሴቶች የበይነመረብ ተጠቃሚነት', 'Fayyadama Interneetii Dubartootaa'),
       value: '15% – 21.8% (Shared-Phone Risk)',
     },
     {
-      label: isAm ? 'የቅብብሎሽ SLA ገደብ' : 'Referral Escalation SLA',
-      value: isAm ? '30 ደቂቃ' : '30 minutes',
+      label: tr('Referral Escalation SLA', 'የቅብብሎሽ SLA ገደብ', 'Daangaa SLA Riferaalaa'),
+      value: tr('30 minutes', '30 ደቂቃ', 'Daqiiqaa 30'),
     },
     {
-      label: isAm ? 'የHIV PEP መድኃኒት ጊዜ' : 'HIV PEP Medical Window',
-      value: isAm ? '72 ሰዓታት (ነፃ)' : '72 hours (Free at OSCs)',
+      label: tr('HIV PEP Medical Window', 'የHIV PEP መድኃኒት ጊዜ', 'Yeroo Qoricha HIV PEP'),
+      value: tr('72 hours (Free at OSCs)', '72 ሰዓታት (ነፃ)', 'Sa\u2019aatii 72 (Bilisaan)'),
     },
     {
-      label: isAm ? 'ድንገተኛ እርግዝና መከላከያ' : 'Emergency Contraception Window',
-      value: isAm ? '120 ሰዓታት' : '120 hours',
+      label: tr('Emergency Contraception Window', 'ድንገተኛ እርግዝና መከላከያ', 'Ittisa Ulfaa Ariifachiisaa'),
+      value: tr('120 hours', '120 ሰዓታት', 'Sa\u2019aatii 120'),
     },
   ];
 
@@ -64,27 +63,31 @@ export default function GbvOverviewDashboard() {
           </div>
           <div>
             <h2 className="text-xl font-bold">
-              {isAm
-                ? 'እርስዎ ብቻዎን አይደሉም — ጥቃት በፍፁም የእርስዎ ጥፋት አይደለም'
-                : 'You Are Not Alone — Violence Is Never Your Fault'}
+              {tr(
+                'You Are Not Alone — Violence Is Never Your Fault',
+                'እርስዎ ብቻዎን አይደሉም — ጥቃት በፍፁም የእርስዎ ጥፋት አይደለም',
+                'Kophaa Kee Miti — Miidhaan Gonkumaa Dogoggora Kee Miti'
+              )}
             </h2>
             <p
               style={{ color: 'var(--text-secondary)' }}
               className="mt-1.5 text-[15px] leading-relaxed"
             >
-              {isAm
-                ? 'ጋሻ (Gasha) በኢትዮጵያ ውስጥ በፆታ ላይ የተመሰረተ ጥቃት (GBV) ተጎጂዎችን በሚስጥር፣ ያለምንም መለያ (Zero-Login) ከነፃ የሕክምና፣ የስነ-ልቦና፣ የመጠለያ እና የሕግ ድጋፍ ተቋማት ጋር ያገናኛል።'
-                : 'Gasha silently connects survivors and bystanders across Ethiopia to free One-Stop Centers, 72-hour HIV PEP medical care, EWLA legal aid, and safe shelters—with zero account required and instant Quick-Exit protection.'}
+              {tr(
+                'Gasha silently connects survivors and bystanders across Ethiopia to free One-Stop Centers, 72-hour HIV PEP medical care, EWLA legal aid, and safe shelters—with zero account required and instant Quick-Exit protection.',
+                'ጋሻ (Gasha) በኢትዮጵያ ውስጥ በፆታ ላይ የተመሰረተ ጥቃት (GBV) ተጎጂዎችን በሚስጥር፣ ያለምንም መለያ (Zero-Login) ከነፃ የሕክምና፣ የስነ-ልቦና፣ የመጠለያ እና የሕግ ድጋፍ ተቋማት ጋር ያገናኛል።',
+                'Gaashaan miidhamtoota miidhaa saalaa irratti hundaa\u2019e (GBV) Itoophiyaa keessaa icciitiin, akkaawuntii tokko malee, Giddugaloota Tokkoo bilisaa, yaala HIV PEP sa\u2019aatii 72, gargaarsa seeraa EWLA fi iddoowwan baqannaa nagaa waliin wal qunnamsiisa.'
+              )}
             </p>
           </div>
         </div>
       </section>
 
       {/* Strict 2-Column KPI Stat Grid */}
-      <section aria-label={isAm ? 'የኢትዮጵያ ብሔራዊ መረጃዎች' : 'Ethiopia National Indicators'}>
+      <section aria-label={tr('Ethiopia National Indicators', 'የኢትዮጵያ ብሔራዊ መረጃዎች', 'Agarsiistota Biyyaalessaa Itoophiyaa')}>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {ETHIOPIA_GBV_KPIS.map((kpi) => {
-            const copy = isAm ? kpi.am : kpi.en;
+            const copy = pick(kpi);
             return (
               <div
                 key={kpi.id}
@@ -143,9 +146,11 @@ export default function GbvOverviewDashboard() {
           className="border-b px-5 py-4"
         >
           <h3 className="text-base font-bold">
-            {isAm
-              ? 'የኢትዮጵያ ቁልፍ አመልካቾች እና የምላሽ ጊዜያት'
-              : 'Ethiopia Key Indicators & Critical Response Windows'}
+            {tr(
+              'Ethiopia Key Indicators & Critical Response Windows',
+              'የኢትዮጵያ ቁልፍ አመልካቾች እና የምላሽ ጊዜያት',
+              'Agarsiistota Ijoo Itoophiyaa fi Yeroo Deebii Murteessoo'
+            )}
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -153,10 +158,10 @@ export default function GbvOverviewDashboard() {
             <thead>
               <tr style={{ backgroundColor: 'var(--bg-soft)' }}>
                 <th className="px-5 py-3 font-semibold">
-                  {isAm ? 'አመልካች / መስፈርት' : 'Indicator / Window'}
+                  {tr('Indicator / Window', 'አመልካች / መስፈርት', 'Agarsiisaa / Yeroo')}
                 </th>
                 <th className="px-5 py-3 font-semibold">
-                  {isAm ? 'የኢትዮጵያ መረጃ / እሴት' : 'Ethiopian Data / Standard'}
+                  {tr('Ethiopian Data / Standard', 'የኢትዮጵያ መረጃ / እሴት', 'Ragaa Itoophiyaa / Sadarkaa')}
                 </th>
               </tr>
             </thead>
@@ -193,13 +198,15 @@ export default function GbvOverviewDashboard() {
         className="rounded-2xl border p-5"
       >
         <h3 className="text-base font-bold">
-          {isAm
-            ? 'የGBV ዓይነቶች እና የኢትዮጵያ የሕግ ጥበቃዎች'
-            : 'Forms of GBV & Your Ethiopian Legal Protections'}
+          {tr(
+            'Forms of GBV & Your Ethiopian Legal Protections',
+            'የGBV ዓይነቶች እና የኢትዮጵያ የሕግ ጥበቃዎች',
+            'Gosoota GBV fi Eegumsa Seeraa Itoophiyaa Kee'
+          )}
         </h3>
         <div className="mt-4 space-y-2.5">
           {GBV_FORMS_AND_LAWS.map((item) => {
-            const copy = isAm ? item.am : item.en;
+            const copy = pick(item);
             const isOpen = expandedForm === item.id;
             return (
               <div
@@ -255,7 +262,7 @@ export default function GbvOverviewDashboard() {
                         }}
                         className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
                       >
-                        {isAm ? 'በደህንነት እርዳታ ያግኙ' : 'Get Help / Report Safely'}
+                        {tr('Get Help / Report Safely', 'በደህንነት እርዳታ ያግኙ', 'Gargaarsa Argadhu / Nagaan Gabaasi')}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </motion.div>
@@ -281,14 +288,16 @@ export default function GbvOverviewDashboard() {
             className="h-5 w-5"
           />
           <h3 className="text-base font-bold">
-            {isAm
-              ? 'በኢትዮጵያ አንድ-ማዕከላት (One-Stop Centers) የሚሰጡ የተቀናጁ አገልግሎቶች'
-              : 'Inside an Ethiopian One-Stop Center: 4 Pillars Under One Roof'}
+            {tr(
+              'Inside an Ethiopian One-Stop Center: 4 Pillars Under One Roof',
+              'በኢትዮጵያ አንድ-ማዕከላት (One-Stop Centers) የሚሰጡ የተቀናጁ አገልግሎቶች',
+              'Giddugala Tokkoo (One-Stop Center) Itoophiyaa Keessatti: Utubaalee 4 Bakka Tokkotti'
+            )}
           </h3>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {OSC_PILLARS.map((pillar) => {
-            const copy = isAm ? pillar.am : pillar.en;
+            const copy = pick(pillar);
             return (
               <div
                 key={pillar.step}
@@ -302,7 +311,7 @@ export default function GbvOverviewDashboard() {
                   style={{ color: 'var(--accent-primary)' }}
                   className="font-mono-tabular text-xs font-bold"
                 >
-                  STEP {pillar.step}
+                  {tr('STEP', 'ደረጃ', 'TARKAANFII')} {pillar.step}
                 </span>
                 <h4 className="mt-1 text-sm font-semibold">{copy.title}</h4>
                 <p

@@ -7,9 +7,16 @@ import {
   hashPin,
   verifyPin,
   buildDecoyCasePayload,
+  buildDecoyLookupEnvelope,
 } from '../utils/caseCrypto.js';
 import { evaluateClinicalTriage } from '../utils/clinicalTriage.js';
 import { encryptField, decryptField } from '../utils/fieldCrypto.js';
+import {
+  loadSurvivorThread,
+  markThreadRead,
+  insertEncryptedMessage,
+  toPublicMessage,
+} from '../utils/inboxMessages.js';
 
 const router = express.Router();
 
@@ -41,7 +48,7 @@ const VALID_CONSENT_SCOPES = new Set([
 const SHA256_REGEX = /^[a-fA-F0-9]{64}$/;
 
 const REPORT_SELECT_FIELDS =
-  'id, case_code, pin_hash, duress_pin_hash, reporter_type, incident_type, site_of_violence, urgency_level, region, city, subcity, incident_timestamp, requires_pep_72h, is_phone_monitored, safe_contact_window, description_encrypted, description_iv, status, created_at, updated_at';
+  'id, case_code, pin_hash, duress_pin_hash, reporter_type, incident_type, site_of_violence, urgency_level, region, city, subcity, incident_timestamp, requires_pep_72h, is_phone_monitored, safe_contact_window, description_encrypted, description_iv, status, assigned_responder_id, created_at, updated_at';
 
 const REPORT_SELECT_FALLBACK =
   'id, case_code, pin_hash, reporter_type, incident_type, site_of_violence, urgency_level, region, city, subcity, incident_timestamp, requires_pep_72h, is_phone_monitored, safe_contact_window, description_encrypted, description_iv, status, created_at, updated_at';
@@ -347,10 +354,10 @@ router.post('/reports', strictAuthLimiter, async (req, res, next) => {
 });
 
 /**
- * POST /api/reports/lookup
+ * POST /api/reports/lookup  (alias: POST /api/inbox/lookup)
  * Anonymous case status & two-way inbox unlock with Dual-PIN Coercion Defense.
  */
-router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
+async function handleCaseLookup(req, res, next) {
   try {
     const { case_code, pin } = req.body || {};
     const authResult = await authenticateCaseWithCoercion(case_code, pin);
@@ -362,39 +369,36 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
     }
 
     if (authResult.mode === 'duress') {
-      return res.status(200).json(buildDecoyCasePayload(authResult.report.case_code));
+      return res.status(200).json(buildDecoyLookupEnvelope(authResult.report.case_code));
     }
 
     const { report } = authResult;
-    const [messagesRes, referralsRes] = await Promise.all([
-      supabaseAdmin
-        .from('report_messages')
-        .select('id, sender_type, message_body, is_read, created_at')
-        .eq('report_id', report.id)
-        .order('created_at', { ascending: true }),
+    const [messages, referralsRes, evidenceRes] = await Promise.all([
+      loadSurvivorThread(report),
       supabaseAdmin
         .from('referrals')
         .select(
-          'id, service_needed, status, sla_deadline, organizations!referrals_to_organization_id_fkey(name, org_type, contact_phone)'
+          'id, service_needed, status, sla_deadline, organizations!referrals_to_organization_id_fkey(name, org_type, contact_phone, city, region)'
         )
+        .eq('report_id', report.id)
+        .order('created_at', { ascending: false }),
+      supabaseAdmin
+        .from('evidence_files')
+        .select('id, original_mime_type, file_size_bytes, created_at')
         .eq('report_id', report.id)
         .order('created_at', { ascending: false }),
     ]);
 
-    if (messagesRes.error) {
-      return next(messagesRes.error);
-    }
     if (referralsRes.error) {
       return next(referralsRes.error);
     }
 
-    const decryptedMessages = (messagesRes.data || []).map((msg) => ({
-      ...msg,
-      message_body: decryptField(msg.message_body, report.case_code),
-    }));
+    await markThreadRead(report.id, ['responder', 'system']);
+
+    const referrals = referralsRes.data || [];
+    const assignedOrganization = referrals[0]?.organizations || null;
 
     return res.status(200).json({
-      mode: 'primary',
       report: {
         case_code: report.case_code,
         reporter_type: report.reporter_type,
@@ -409,15 +413,21 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
         safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
         description_encrypted: decryptField(report.description_encrypted, report.case_code),
         status: report.status,
+        assigned_responder_id: report.assigned_responder_id || null,
+        assigned_organization: assignedOrganization,
         created_at: report.created_at,
       },
-      messages: decryptedMessages,
-      referrals: referralsRes.data || [],
+      messages,
+      referrals,
+      evidence_files: evidenceRes.error ? [] : evidenceRes.data || [],
     });
   } catch (err) {
     return next(err);
   }
-});
+}
+
+router.post('/reports/lookup', strictAuthLimiter, handleCaseLookup);
+router.post('/inbox/lookup', strictAuthLimiter, handleCaseLookup);
 
 /**
  * POST /api/reports/unlock (Legacy/Phase 4 alias for full vault unlock)
@@ -449,13 +459,9 @@ router.post('/reports/unlock', strictAuthLimiter, async (req, res, next) => {
     }
 
     const { report } = authResult;
-    const [messagesRes, evidenceRes, referralsRes, safetyPlanRes, auditRes] =
+    const survivorThread = await loadSurvivorThread(report);
+    const [evidenceRes, referralsRes, safetyPlanRes, auditRes] =
       await Promise.all([
-        supabaseAdmin
-          .from('report_messages')
-          .select('id, sender_type, message_body, is_read, created_at')
-          .eq('report_id', report.id)
-          .order('created_at', { ascending: true }),
         supabaseAdmin
           .from('evidence_files')
           .select(
@@ -483,13 +489,7 @@ router.post('/reports/unlock', strictAuthLimiter, async (req, res, next) => {
           .limit(50),
       ]);
 
-    for (const result of [
-      messagesRes,
-      evidenceRes,
-      referralsRes,
-      safetyPlanRes,
-      auditRes,
-    ]) {
+    for (const result of [evidenceRes, referralsRes, safetyPlanRes, auditRes]) {
       if (result.error) {
         return next(result.error);
       }
@@ -514,7 +514,7 @@ router.post('/reports/unlock', strictAuthLimiter, async (req, res, next) => {
         status: report.status,
         created_at: report.created_at,
         updated_at: report.updated_at,
-        messages: messagesRes.data || [],
+        messages: survivorThread,
         evidence_files: evidenceRes.data || [],
         referrals: referralsRes.data || [],
         safety_plan: safetyPlanRes.data || null,
@@ -556,33 +556,29 @@ router.post('/reports/:caseCode/messages', strictAuthLimiter, async (req, res, n
         message: {
           id: '00000000-0000-4000-8000-000000000000',
           sender_type: 'survivor',
+          sender_role: 'survivor',
           message_body: message_body.trim(),
           is_read: false,
+          read_at: null,
           created_at: new Date().toISOString(),
         },
       });
     }
 
-    const { data, error } = await supabaseAdmin
-      .from('report_messages')
-      .insert({
-        report_id: authResult.report.id,
-        sender_type: 'survivor',
-        responder_id: null,
-        message_body: encryptField(message_body.trim(), authResult.report.case_code),
-      })
-      .select('id, sender_type, message_body, is_read, created_at')
-      .single();
+    const { data, error } = await insertEncryptedMessage({
+      reportId: authResult.report.id,
+      caseCode: authResult.report.case_code,
+      senderType: 'survivor',
+      body: message_body.trim(),
+      isInternalNote: false,
+    });
 
     if (error) {
       return next(error);
     }
 
     return res.status(201).json({
-      message: {
-        ...data,
-        message_body: decryptField(data.message_body, authResult.report.case_code),
-      },
+      message: toPublicMessage(data, authResult.report.case_code),
     });
   } catch (err) {
     return next(err);

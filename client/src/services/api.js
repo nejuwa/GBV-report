@@ -2,13 +2,15 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 async function request(path, options = {}) {
+  const { token, ...fetchOptions } = options;
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
+    ...fetchOptions,
     headers: {
-      ...(options.body instanceof FormData
+      ...(fetchOptions.body instanceof FormData
         ? {}
         : { 'Content-Type': 'application/json' }),
-      ...(options.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(fetchOptions.headers || {}),
     },
   });
 
@@ -46,4 +48,48 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ case_code, pin }),
     }),
+  sendCaseMessage: (case_code, pin, message_body) =>
+    request(`/reports/${encodeURIComponent(case_code)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ pin, message_body }),
+    }),
+  unlockSafetyPlan: (case_code, pin) =>
+    request(`/reports/${encodeURIComponent(case_code)}/safety-plan/unlock`, {
+      method: 'POST',
+      body: JSON.stringify({ pin }),
+    }),
+  saveSafetyPlan: (case_code, pin, encrypted_payload, encryption_iv) =>
+    request(`/reports/${encodeURIComponent(case_code)}/safety-plan`, {
+      method: 'PUT',
+      body: JSON.stringify({ pin, encrypted_payload, encryption_iv }),
+    }),
+  responderLogin: (email, password) =>
+    request('/responder/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  responderMe: (token) => request('/responder/me', { token }),
+  responderQueue: (token, params = '') =>
+    request(`/responder/queue${params}`, { token }),
+  responderCase: (token, caseCode) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}`, { token }),
+  responderSendMessage: (token, caseCode, message_body, is_internal_note = false) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}/messages`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ message_body, is_internal_note }),
+    }),
+  responderUpdateStatus: (token, caseCode, payload) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}/status`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify(payload),
+    }),
+  responderCreateReferral: (token, caseCode, payload) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}/referrals`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(payload),
+    }),
+  responderOrganizations: (token) => request('/responder/organizations', { token }),
 };

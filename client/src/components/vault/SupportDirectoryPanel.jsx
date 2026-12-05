@@ -35,12 +35,12 @@ const ETHIOPIAN_CITIES = [
 ];
 
 const SERVICE_FILTERS = [
-  { id: 'is_24_7', labelEn: '24/7 Open', labelAm: '24/7 ክፍት', icon: Clock },
-  { id: 'pep', labelEn: '72h HIV PEP Medical', labelAm: '72 ሰዓት HIV PEP', icon: HeartPulse },
-  { id: 'shelter', labelEn: 'Safe Shelter', labelAm: 'ደህንነቱ የተጠበቀ መጠለያ', icon: Shield },
-  { id: 'legal_aid', labelEn: 'Free Legal Aid (EWLA)', labelAm: 'ነፃ የሕግ ድጋፍ', icon: Scale },
-  { id: 'psychosocial', labelEn: 'Psychosocial Counseling', labelAm: 'የስነ-ልቦና ምክር', icon: HeartHandshake },
-  { id: 'accessible', labelEn: 'Disability Accessible', labelAm: 'ለአካል ጉዳተኞች ተደራሽ', icon: Accessibility },
+  { id: 'is_24_7', labelEn: '24/7 Open', labelAm: '24/7 ክፍት', labelOm: '24/7 Banaa', icon: Clock },
+  { id: 'pep', labelEn: '72h HIV PEP Medical', labelAm: '72 ሰዓት HIV PEP', labelOm: "HIV PEP Sa'aatii 72", icon: HeartPulse },
+  { id: 'shelter', labelEn: 'Safe Shelter', labelAm: 'ደህንነቱ የተጠበቀ መጠለያ', labelOm: 'Iddoo Baqannaa Nagaa', icon: Shield },
+  { id: 'legal_aid', labelEn: 'Free Legal Aid (EWLA)', labelAm: 'ነፃ የሕግ ድጋፍ', labelOm: 'Gargaarsa Seeraa Bilisaa', icon: Scale },
+  { id: 'psychosocial', labelEn: 'Psychosocial Counseling', labelAm: 'የስነ-ልቦና ምክር', labelOm: 'Gorsa Xiinsammuu', icon: HeartHandshake },
+  { id: 'accessible', labelEn: 'Disability Accessible', labelAm: 'ለአካል ጉዳተኞች ተደራሽ', labelOm: 'Qaama Miidhamtootaaf Mijataa', icon: Accessibility },
 ];
 
 const FALLBACK_NATIONAL_HOTLINES = [
@@ -86,21 +86,20 @@ const FALLBACK_NATIONAL_HOTLINES = [
   },
 ];
 
-function formatCategoryBadge(category, isAm) {
+function formatCategoryBadge(category, tr) {
   const map = {
-    one_stop_center: isAm ? 'አንድ-ማዕከል' : 'One-Stop Center',
-    shelter: isAm ? 'መጠለያ' : 'Safe Shelter',
-    legal_aid: isAm ? 'የሕግ ድጋፍ' : 'Legal Aid Clinic',
-    hotline: isAm ? 'ብሔራዊ መስመር' : 'National Hotline',
-    psychosocial: isAm ? 'የስነ-ልቦና ድጋፍ' : 'Psychosocial Support',
-    justice_policing: isAm ? 'ፖሊስ እና ፍትሕ' : 'Police & Protection',
+    one_stop_center: tr('One-Stop Center', 'አንድ-ማዕከል', 'Giddugala Tokkoo'),
+    shelter: tr('Safe Shelter', 'መጠለያ', 'Iddoo Baqannaa'),
+    legal_aid: tr('Legal Aid Clinic', 'የሕግ ድጋፍ', 'Gargaarsa Seeraa'),
+    hotline: tr('National Hotline', 'ብሔራዊ መስመር', 'Sarara Biyyaalessaa'),
+    psychosocial: tr('Psychosocial Support', 'የስነ-ልቦና ድጋፍ', 'Deeggarsa Xiinsammuu'),
+    justice_policing: tr('Police & Protection', 'ፖሊስ እና ፍትሕ', 'Poolisii fi Eegumsa'),
   };
   return map[category] || category || 'Support Center';
 }
 
 export default function SupportDirectoryPanel() {
-  const { language, announce } = useAccessibility();
-  const isAm = language === 'am';
+  const { announce, tr } = useAccessibility();
 
   const [selectedCity, setSelectedCity] = useState('All Ethiopia');
   const [activeFilters, setActiveFilters] = useState(new Set());
@@ -147,9 +146,11 @@ export default function SupportDirectoryPanel() {
   const handleFindNearestGps = () => {
     if (!navigator.geolocation) {
       setGpsError(
-        isAm
-          ? 'በዚህ መሣሪያ ላይ GPS አይገኝም። እባክዎ ከተማ ይምረጡ።'
-          : 'GPS is unavailable on this browser. Please select a city below.'
+        tr(
+          'GPS is unavailable on this browser. Please select a city below.',
+          'በዚህ መሣሪያ ላይ GPS አይገኝም። እባክዎ ከተማ ይምረጡ።',
+          'Biraawzara kana irratti GPS hin jiru. Maaloo magaalaa gadii filadhu.'
+        )
       );
       return;
     }
@@ -171,14 +172,16 @@ export default function SupportDirectoryPanel() {
             }))
           );
           announce(
-            isAm ? 'በአቅራቢያዎ ያሉ ማዕከላት ተገኝተዋል' : 'Nearest support centers loaded',
+            tr('Nearest support centers loaded', 'በአቅራቢያዎ ያሉ ማዕከላት ተገኝተዋል', 'Giddugaloonni deeggarsaa dhihoo fe\'amaniiru'),
             'polite'
           );
         } catch {
           setGpsError(
-            isAm
-              ? 'የአቅራቢያ ማዕከላትን መጫን አልተቻለም።'
-              : 'Could not load nearest centers. Showing directory.'
+            tr(
+              'Could not load nearest centers. Showing directory.',
+              'የአቅራቢያ ማዕከላትን መጫን አልተቻለም።',
+              'Giddugaloota dhihoo fe\'uun hin danda\'amne. Galmee agarsiisaa jira.'
+            )
           );
         } finally {
           setGpsLoading(false);
@@ -187,9 +190,11 @@ export default function SupportDirectoryPanel() {
       () => {
         setGpsLoading(false);
         setGpsError(
-          isAm
-            ? 'የቦታ ፈቃድ አልተሰጠም። ከታች ከተማ ይምረጡ።'
-            : 'Location permission declined. You can filter by city below.'
+          tr(
+            'Location permission declined. You can filter by city below.',
+            'የቦታ ፈቃድ አልተሰጠም። ከታች ከተማ ይምረጡ።',
+            'Hayyamni bakkaa hin kennamne. Magaalaadhaan gadii calaltee filachuu dandeessa.'
+          )
         );
       },
       { enableHighAccuracy: false, timeout: 6000 }
@@ -219,12 +224,14 @@ export default function SupportDirectoryPanel() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-bold">
-              {isAm ? 'በአቅራቢያዎ ያሉ የድጋፍ ማዕከላትን ያግኙ' : 'Find Verified Ethiopian Support Centers'}
+              {tr('Find Verified Ethiopian Support Centers', 'በአቅራቢያዎ ያሉ የድጋፍ ማዕከላትን ያግኙ', 'Giddugaloota Deeggarsaa Mirkanaa\'an Barbaadi')}
             </h2>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-sm">
-              {isAm
-                ? 'ነፃ፣ ሚስጥራዊ የሕክምና፣ የሕግ እና የስነ-ልቦና አገልግሎቶች በመላው ኢትዮጵያ።'
-                : 'Free, confidential One-Stop Centers, legal aid, and 24/7 hotlines across Ethiopia.'}
+              {tr(
+                'Free, confidential One-Stop Centers, legal aid, and 24/7 hotlines across Ethiopia.',
+                'ነፃ፣ ሚስጥራዊ የሕክምና፣ የሕግ እና የስነ-ልቦና አገልግሎቶች በመላው ኢትዮጵያ።',
+                'Giddugaloota Tokkoo bilisaa fi icciitii, gargaarsa seeraa fi sararoota 24/7 Itoophiyaa guutuu keessatti.'
+              )}
             </p>
           </div>
 
@@ -245,7 +252,7 @@ export default function SupportDirectoryPanel() {
               <Navigation className="h-4 w-4" />
             )}
             <span>
-              {isAm ? 'በአቅራቢያዬ ያለውን ፈልግ (GPS)' : 'Find Nearest Safe Center (GPS)'}
+              {tr('Find Nearest Safe Center (GPS)', 'በአቅራቢያዬ ያለውን ፈልግ (GPS)', 'Giddugala Nagaa Dhihoo Barbaadi (GPS)')}
             </span>
           </motion.button>
         </div>
@@ -285,7 +292,7 @@ export default function SupportDirectoryPanel() {
 
         {/* Service Need Filter Chips */}
         <div className="mt-3 flex flex-wrap gap-2">
-          {SERVICE_FILTERS.map(({ id, labelEn, labelAm, icon: Icon }) => {
+          {SERVICE_FILTERS.map(({ id, labelEn, labelAm, labelOm, icon: Icon }) => {
             const isOn = activeFilters.has(id);
             return (
               <button
@@ -309,7 +316,7 @@ export default function SupportDirectoryPanel() {
                 className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition"
               >
                 <Icon className="h-3.5 w-3.5" />
-                <span>{isAm ? labelAm : labelEn}</span>
+                <span>{tr(labelEn, labelAm, labelOm)}</span>
               </button>
             );
           })}
@@ -326,7 +333,7 @@ export default function SupportDirectoryPanel() {
           className="rounded-3xl border p-8 text-center text-sm"
         >
           <Loader2 className="mx-auto h-6 w-6 animate-spin" />
-          <p className="mt-2">{isAm ? 'በመጫን ላይ...' : 'Loading support centers...'}</p>
+          <p className="mt-2">{tr('Loading support centers...', 'በመጫን ላይ...', 'Giddugaloonni deeggarsaa fe\'aa jiru...')}</p>
         </div>
       ) : resources.length === 0 ? (
         /* Graceful Unlisted City & Offline Fallback */
@@ -338,14 +345,18 @@ export default function SupportDirectoryPanel() {
           className="rounded-3xl border p-6"
         >
           <h3 className="text-base font-bold">
-            {isAm
-              ? 'በዚህ ከተማ ቀጥታ ማዕከል አልተገኘም — ነገር ግን 24/7 ብሔራዊ መስመሮች ክፍት ናቸው'
-              : `No local database center listed for "${selectedCity}" — 24/7 National Hotlines Are Ready`}
+            {tr(
+              `No local database center listed for "${selectedCity}" — 24/7 National Hotlines Are Ready`,
+              'በዚህ ከተማ ቀጥታ ማዕከል አልተገኘም — ነገር ግን 24/7 ብሔራዊ መስመሮች ክፍት ናቸው',
+              `"${selectedCity}" keessatti giddugalli galmeeffame hin jiru — Sararoonni Biyyaalessaa 24/7 qophiidha`
+            )}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-sm">
-            {isAm
-              ? 'ከታች ያሉትን ነፃ የኢትዮጵያ ብሔራዊ የአደጋ ጊዜ መስመሮች በቀጥታ መደወል ይችላሉ።'
-              : 'You are never alone. Call any of Ethiopia’s free national hotlines below for immediate guidance:'}
+            {tr(
+              'You are never alone. Call any of Ethiopia’s free national hotlines below for immediate guidance:',
+              'ከታች ያሉትን ነፃ የኢትዮጵያ ብሔራዊ የአደጋ ጊዜ መስመሮች በቀጥታ መደወል ይችላሉ።',
+              'Gonkumaa kophaa kee miti. Qajeelfama battalaatiif sararoota biyyaalessaa bilisaa Itoophiyaa gadii keessaa kamiyyuu bilbili:'
+            )}
           </p>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             {nationalHotlines.map((hotline) => (
@@ -361,7 +372,7 @@ export default function SupportDirectoryPanel() {
                 <div>
                   <p className="text-sm font-bold">{hotline.name}</p>
                   <p style={{ color: 'var(--text-secondary)' }} className="text-xs">
-                    {hotline.is_24_7 ? '24/7 Free' : 'Free Legal Aid'}
+                    {hotline.is_24_7 ? tr('24/7 Free', '24/7 ነፃ', '24/7 Bilisaa') : tr('Free Legal Aid', 'ነፃ የሕግ ድጋፍ', 'Gargaarsa Seeraa Bilisaa')}
                   </p>
                 </div>
                 <span
@@ -423,7 +434,7 @@ export default function SupportDirectoryPanel() {
                         }}
                         className="rounded-full px-3 py-1 text-xs font-bold"
                       >
-                        {formatCategoryBadge(item.category, isAm)}
+                        {formatCategoryBadge(item.category, tr)}
                       </span>
 
                       {hasDistance && (
@@ -435,8 +446,8 @@ export default function SupportDirectoryPanel() {
                           }`}
                         >
                           {isClosest
-                            ? `Closest to You • ${item.distance_km} km`
-                            : `${item.distance_km} km away`}
+                            ? `${tr('Closest to You', 'በጣም ቅርብ', 'Siif Dhihoo')} • ${item.distance_km} km`
+                            : tr(`${item.distance_km} km away`, `${item.distance_km} ኪ.ሜ ርቀት`, `km ${item.distance_km} fagaata`)}
                         </span>
                       )}
                     </div>
@@ -459,22 +470,22 @@ export default function SupportDirectoryPanel() {
                     <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                       {item.is_24_7 && (
                         <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-emerald-700">
-                          24/7 Emergency
+                          {tr('24/7 Emergency', '24/7 አስቸኳይ', '24/7 Ariifachiisaa')}
                         </span>
                       )}
                       {hasPep && (
                         <span className="rounded-lg bg-rose-500/15 px-2.5 py-1 text-rose-700">
-                          Free HIV PEP
+                          {tr('Free HIV PEP', 'ነፃ HIV PEP', 'HIV PEP Bilisaa')}
                         </span>
                       )}
                       {item.category === 'legal_aid' && (
                         <span className="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-indigo-700">
-                          Legal Aid
+                          {tr('Legal Aid', 'የሕግ ድጋፍ', 'Gargaarsa Seeraa')}
                         </span>
                       )}
                       {item.disability_accessible && (
                         <span className="rounded-lg bg-cyan-500/15 px-2.5 py-1 text-cyan-700">
-                          Accessible
+                          {tr('Accessible', 'ተደራሽ', 'Mijataa')}
                         </span>
                       )}
                     </div>
@@ -487,9 +498,11 @@ export default function SupportDirectoryPanel() {
                       }}
                       className="mt-3 rounded-xl px-3 py-2 text-xs"
                     >
-                      {isAm
-                        ? 'ነፃ፣ ሚስጥራዊ እና ያለ ቀጠሮ በቀጥታ መቅረብ የሚችሉበት አገልግሎት።'
-                        : 'Free, strictly confidential, and walk-in friendly — no police report required for care.'}
+                      {tr(
+                        'Free, strictly confidential, and walk-in friendly — no police report required for care.',
+                        'ነፃ፣ ሚስጥራዊ እና ያለ ቀጠሮ በቀጥታ መቅረብ የሚችሉበት አገልግሎት።',
+                        'Bilisaa, icciitii cimaa fi beellama malee dhaquun ni danda\'ama — yaalaaf gabaasni poolisii hin barbaachisu.'
+                      )}
                     </p>
                   </div>
 
@@ -499,9 +512,11 @@ export default function SupportDirectoryPanel() {
                       whileTap={{ scale: 0.98 }}
                       href={`tel:${phone}`}
                       aria-label={
-                        isAm
-                          ? `${item.name}፣ ${phone} ይደውሉ`
-                          : `Call ${item.name} now at ${phone}`
+                        tr(
+                          `Call ${item.name} now at ${phone}`,
+                          `${item.name}፣ ${phone} ይደውሉ`,
+                          `${item.name} amma ${phone} irratti bilbili`
+                        )
                       }
                       style={{
                         backgroundColor: 'var(--accent-primary)',
@@ -511,7 +526,7 @@ export default function SupportDirectoryPanel() {
                     >
                       <PhoneCall className="h-4 w-4" />
                       <span>
-                        {isAm ? `አሁን ይደውሉ (${phone})` : `Call Center (${phone})`}
+                        {tr(`Call Center (${phone})`, `አሁን ይደውሉ (${phone})`, `Amma Bilbili (${phone})`)}
                       </span>
                     </motion.a>
 
@@ -528,7 +543,7 @@ export default function SupportDirectoryPanel() {
                       className="inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-bold transition hover:opacity-90"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      <span>{isAm ? 'አቅጣጫ ክፈት' : 'Open Directions'}</span>
+                      <span>{tr('Open Directions', 'አቅጣጫ ክፈት', 'Kallattii Bani')}</span>
                     </motion.a>
                   </div>
                 </motion.article>

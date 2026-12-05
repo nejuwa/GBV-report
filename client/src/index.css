@@ -2,25 +2,25 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #fff7f8;
+  --bg-app: #f9f6f2;
   --bg-surface: #ffffff;
-  --bg-soft: #fce8ee;
-  --border-subtle: #edc7d2;
-  --text-primary: #321b2b;
-  --text-secondary: #705365;
-  --accent-primary: #8d315b;
-  --accent-soft: #f9e3eb;
+  --bg-soft: #fff3e8;
+  --border-subtle: #fbd9be;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --accent-primary: #ea580c;
+  --accent-soft: rgba(234, 88, 12, 0.12);
 }
 
 [data-theme="dark"] {
-  --bg-app: #21151f;
-  --bg-surface: #30202d;
-  --bg-soft: #412b3b;
-  --border-subtle: #634359;
-  --text-primary: #fff0f5;
-  --text-secondary: #d2b4c4;
-  --accent-primary: #e48aaa;
-  --accent-soft: rgba(228, 138, 170, 0.16);
+  --bg-app: #0b0b0c;
+  --bg-surface: #161618;
+  --bg-soft: #2a1a0e;
+  --border-subtle: #2e2e32;
+  --text-primary: #f5f1ec;
+  --text-secondary: #a8a29b;
+  --accent-primary: #fb923c;
+  --accent-soft: rgba(251, 146, 60, 0.16);
 }
 
 @layer base {

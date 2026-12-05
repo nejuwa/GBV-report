@@ -40,8 +40,7 @@ function formatCountdown(expiresAtIso) {
 }
 
 export default function QuickSosPanel({ isPhoneMonitored = false }) {
-  const { language, announce } = useAccessibility();
-  const isAm = language === 'am';
+  const { announce, tr } = useAccessibility();
 
   // Pre-activation state
   const [durationMinutes, setDurationMinutes] = useState(60);
@@ -104,9 +103,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
   const handleActivateBeacon = () => {
     if (!navigator.geolocation) {
       setGpsError(
-        isAm
-          ? 'በዚህ መሣሪያ ላይ GPS አይገኝም። ከታች ከተማ ይምረጡ።'
-          : 'GPS is unavailable on this device. Use the city selector below for immediate hotlines.'
+        tr(
+          'GPS is unavailable on this device. Use the city selector below for immediate hotlines.',
+          'በዚህ መሣሪያ ላይ GPS አይገኝም። ከታች ከተማ ይምረጡ።',
+          'Meeshaa kana irratti GPS hin jiru. Lakkoofsota ariifachiisaaf magaalaa gadii filadhu.'
+        )
       );
       return;
     }
@@ -139,7 +140,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
             note: payload.note,
           });
           announce(
-            isAm ? 'የአስቸኳይ ጊዜ SOS ቦታ ተፈጥሯል' : 'Live SOS location beacon activated',
+            tr('Live SOS location beacon activated', 'የአስቸኳይ ጊዜ SOS ቦታ ተፈጥሯል', 'Mallattoon bakka SOS kallattii ka\'eera'),
             'assertive'
           );
         } catch (err) {
@@ -151,9 +152,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
       () => {
         setGpsLoading(false);
         setGpsError(
-          isAm
-            ? 'የGPS ፈቃድ አልተሰጠም። ከታች ከተማዎን በመምረጥ 991 ወይም አንድ-ማዕከል ይደውሉ።'
-            : 'Location permission declined. Select your Ethiopian city below to call 991 or a local One-Stop Center.'
+          tr(
+            'Location permission declined. Select your Ethiopian city below to call 991 or a local One-Stop Center.',
+            'የGPS ፈቃድ አልተሰጠም። ከታች ከተማዎን በመምረጥ 991 ወይም አንድ-ማዕከል ይደውሉ።',
+            'Hayyamni bakkaa hin kennamne. 991 ykn Giddugala Tokkoo naannoo bilbiluuf magaalaa kee gadii filadhu.'
+          )
         );
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -163,9 +166,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
   const handleShareBeacon = async () => {
     if (!activeBeacon) return;
     const shareUrl = `${window.location.origin}${activeBeacon.share_path}`;
-    const shareText = isAm
-      ? 'አስቸኳይ የደህንነት ቦታ መልዕክት — እባክዎ ይህን ሊንክ ይክፈቱ፦'
-      : 'Emergency Location — please open this temporary link:';
+    const shareText = tr(
+      'Emergency Location — please open this temporary link:',
+      'አስቸኳይ የደህንነት ቦታ መልዕክት — እባክዎ ይህን ሊንክ ይክፈቱ፦',
+      'Bakka Ariifachiisaa — maaloo liinkii yeroo kana bani:'
+    );
 
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (isMobile && navigator.share) {
@@ -200,9 +205,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
     } catch {
       setActiveBeacon(beaconToWipe);
       setGpsError(
-        isAm
-          ? 'ማጋራቱን ማጥፋት አልተቻለም። እባክዎ እንደገና ይሞክሩ።'
-          : 'Could not confirm the location wipe. The link may remain active until it expires; try again when connected.'
+        tr(
+          'Could not confirm the location wipe. The link may remain active until it expires; try again when connected.',
+          'ማጋራቱን ማጥፋት አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
+          'Haquun bakkaa mirkanaa\'uu hin dandeenye. Liinkiin hanga yeroon isaa dhumutti hojii irra ooluu danda\'a; yeroo walqunnamtu irra deebi\'ii yaali.'
+        )
       );
       announce('Location beacon wipe could not be confirmed', 'assertive');
     } finally {
@@ -231,11 +238,12 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
             <circle cx="32" cy="28" r="5" fill="var(--accent-primary)" />
           </svg>
           <h3 className="mt-3 text-sm font-bold">
-            {isAm ? '1. ሚስጥራዊ የGPS መያዣ' : '1. Private GPS Capture'}
+            {tr('1. Private GPS Capture', '1. ሚስጥራዊ የGPS መያዣ', '1. Qabannaa GPS Dhuunfaa')}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
             <span lang="en">Location is captured only when you tap. Never tracked automatically.</span>
             <span lang="am" className="mt-1 block">ቦታዎ የሚያዘው እርስዎ ሲነኩ ብቻ ነው። በራሱ አይከታተልም።</span>
+            <span lang="om" className="mt-1 block">Bakki kee kan qabamu yeroo ati tuqxu qofa. Ofumaan hin hordofamu.</span>
           </p>
         </div>
 
@@ -266,11 +274,12 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
             />
           </svg>
           <h3 className="mt-3 text-sm font-bold">
-            {isAm ? '2. ለታመነ ሰው ሊንክ መላክ' : '2. Trusted Bystander Link'}
+            {tr('2. Trusted Bystander Link', '2. ለታመነ ሰው ሊንክ መላክ', '2. Liinkii Nama Amanamaaf')}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
             <span lang="en">Send a temporary link via WhatsApp, Telegram, or SMS, or attach to your case.</span>
             <span lang="am" className="mt-1 block">ጊዜያዊ ሊንክ በWhatsApp፣ Telegram ወይም SMS ይላኩ፣ ወይም ከጉዳይዎ ጋር ያያይዙ።</span>
+            <span lang="om" className="mt-1 block">Liinkii yeroo WhatsApp, Telegram ykn SMS dhaan ergi, ykn dhimma kee waliin walitti qabsiisi.</span>
           </p>
         </div>
 
@@ -299,11 +308,12 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
             />
           </svg>
           <h3 className="mt-3 text-sm font-bold">
-            {isAm ? '3. በራሱ የሚጠፋ ጥበቃ' : '3. Self-Destructing Wipe'}
+            {tr('3. Self-Destructing Wipe', '3. በራሱ የሚጠፋ ጥበቃ', '3. Ofumaan Haqamuu')}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
             <span lang="en">Auto-deletes when time expires, or wipe instantly with one tap.</span>
             <span lang="am" className="mt-1 block">ሰዓቱ ሲያልቅ በራሱ ይጠፋል፣ ወይም በአንድ ንኪ ወዲያውኑ ያጥፉት።</span>
+            <span lang="om" className="mt-1 block">Yeroon yommuu dhumu ofumaan haqama, ykn tuqaa tokkoon battaluma haqi.</span>
           </p>
         </div>
       </section>
@@ -328,12 +338,14 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-lg font-bold">
-                    {isAm ? 'የቀጥታ SOS ቦታ ማጋሪያ' : 'Live SOS Location Beacon'}
+                    {tr('Live SOS Location Beacon', 'የቀጥታ SOS ቦታ ማጋሪያ', 'Mallattoo Bakka SOS Kallattii')}
                   </h2>
                   <p style={{ color: 'var(--text-secondary)' }} className="text-sm">
-                    {isAm
-                      ? 'ለታመነ ወዳጅ ወይም ምላሽ ሰጪ ጊዜያዊ GPS ሊንክ ይፍጠሩ።'
-                      : 'Create a self-destructing GPS link for a trusted contact or responder.'}
+                    {tr(
+                      'Create a self-destructing GPS link for a trusted contact or responder.',
+                      'ለታመነ ወዳጅ ወይም ምላሽ ሰጪ ጊዜያዊ GPS ሊንክ ይፍጠሩ።',
+                      'Nama amanamaa ykn deebii kennaaf liinkii GPS ofumaan haqamu uumi.'
+                    )}
                   </p>
                 </div>
 
@@ -366,9 +378,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={
-                  isAm
-                    ? 'አጭር ማስታወሻ (ለምሳሌ፡ ቦሌ መድኃኔዓለም አካባቢ ነኝ...)'
-                    : 'Optional short status note (e.g., Near Bole Medhanialem, need safe pickup)'
+                  tr(
+                    'Optional short status note (e.g., Near Bole Medhanialem, need safe pickup)',
+                    'አጭር ማስታወሻ (ለምሳሌ፡ ቦሌ መድኃኔዓለም አካባቢ ነኝ...)',
+                    'Yaadannoo gabaabaa (fkn. Boolee Medhaaniyaalem bira jira...)'
+                  )
                 }
                 style={{
                   backgroundColor: 'var(--bg-soft)',
@@ -392,9 +406,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                     }`}
                   />
                   <span>
-                    {isAm
-                      ? 'ከጋሻ ጉዳይ (GSH-XXXX-XXXX + PIN) ጋር አያይዝ'
-                      : 'Also attach to my Gasha Case (GSH-XXXX-XXXX + PIN)'}
+                    {tr(
+                      'Also attach to my Gasha Case (GSH-XXXX-XXXX + PIN)',
+                      'ከጋሻ ጉዳይ (GSH-XXXX-XXXX + PIN) ጋር አያይዝ',
+                      'Dhimma Gaashaa koo (GSH-XXXX-XXXX + PIN) waliinis walitti qabsiisi'
+                    )}
                   </span>
                 </button>
 
@@ -417,7 +433,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                       maxLength={4}
                       value={casePin}
                       onChange={(e) => setCasePin(e.target.value)}
-                      placeholder="4-digit PIN"
+                      placeholder={tr('4-digit PIN', 'ባለ 4 አሃዝ PIN', 'PIN lakkoofsa 4')}
                       style={{
                         backgroundColor: 'var(--bg-soft)',
                         borderColor: 'var(--border-subtle)',
@@ -447,7 +463,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                   <AlertTriangle className="h-5 w-5" />
                 )}
                 <span>
-                  {isAm ? 'የቀጥታ SOS ቦታዬን አሁን አጋራ' : 'Share Live SOS Location Now'}
+                  {tr('Share Live SOS Location Now', 'የቀጥታ SOS ቦታዬን አሁን አጋራ', 'Bakka SOS Kallattii Amma Qoodi')}
                 </span>
               </motion.button>
             </motion.div>
@@ -477,7 +493,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                   </div>
                   <div>
                     <p className="text-sm font-bold text-rose-500">
-                      {isAm ? 'የቀጥታ SOS ቦታ በርቷል' : 'Live SOS Beacon Active'}
+                      {tr('Live SOS Beacon Active', 'የቀጥታ SOS ቦታ በርቷል', 'Mallattoon SOS Kallattii Hojii Irra Jira')}
                     </p>
                     <p className="font-mono-tabular text-2xl font-extrabold">
                       {countdown}
@@ -509,13 +525,13 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                     {copiedToast ? (
                       <>
                         <Check className="h-4 w-4" />
-                        <span>{isAm ? 'ሊንኩ ተቀድቷል!' : 'Link Copied!'}</span>
+                        <span>{tr('Link Copied!', 'ሊንኩ ተቀድቷል!', 'Liinkiin Garagalfameera!')}</span>
                       </>
                     ) : (
                       <>
                         <Share2 className="h-4 w-4" />
                         <span>
-                          {isAm ? 'ለታመነ ሰው ላክ' : 'Send to Trusted Contact'}
+                          {tr('Send to Trusted Contact', 'ለታመነ ሰው ላክ', 'Nama Amanamaaf Ergi')}
                         </span>
                       </>
                     )}
@@ -530,9 +546,11 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                   >
                     <Trash2 className="h-4 w-4" />
                     <span>
-                      {isAm
-                        ? 'ማጋራት አቁም እና አጥፋ'
-                        : 'Stop Sharing & Wipe Location Now'}
+                      {tr(
+                        'Stop Sharing & Wipe Location Now',
+                        'ማጋራት አቁም እና አጥፋ',
+                        'Qooduu Dhaabi fi Bakka Amma Haqi'
+                      )}
                     </span>
                   </motion.button>
                 </div>
@@ -553,7 +571,9 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
                   className="flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <p className="text-xs font-bold text-emerald-700">Nearest One-Stop Center</p>
+                    <p className="text-xs font-bold text-emerald-700">
+                      {tr('Nearest One-Stop Center', 'በአቅራቢያ ያለ አንድ-ማዕከል', 'Giddugala Tokkoo Dhihoo')}
+                    </p>
                     <p className="text-sm font-bold">
                       {activeBeacon.nearest_one_stop_center.name}
                     </p>
@@ -587,7 +607,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-bold">
-              {isAm ? 'ፈጣን የአደጋ ጊዜ ጥሪዎች' : '1-Tap Ethiopian Emergency Speed-Dial'}
+              {tr('1-Tap Ethiopian Emergency Speed-Dial', 'ፈጣን የአደጋ ጊዜ ጥሪዎች', 'Bilbila Ariifachiisaa Tuqaa Tokkoon')}
             </h3>
             <p
               style={{ color: 'var(--text-secondary)' }}
@@ -596,18 +616,26 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
               <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />
               <span>
                 {isPhoneMonitored
-                  ? isAm
-                    ? 'ስልክዎ እየተከታተለ ሊሆን ይችላል፤ መደወል ደህንነት እንዳለው ያስቡ።'
-                    : 'Monitored phone: consider a safer contact method. Remember to clear recent calls if your phone is checked.'
-                  : isAm
-                    ? 'ስልክዎ የሚፈተሽ ከሆነ ከጥሪ በኋላ የጥሪ ታሪክዎን ማጥፋትዎን አይርሱ።'
-                    : 'Remember to clear recent calls if your phone is checked.'}
+                  ? tr(
+                      'Monitored phone: consider a safer contact method. Remember to clear recent calls if your phone is checked.',
+                      'ስልክዎ እየተከታተለ ሊሆን ይችላል፤ መደወል ደህንነት እንዳለው ያስቡ።',
+                      'Bilbilli kee hordofamaa ta\'uu danda\'a: karaa qunnamtii nagaa qabu yaadi. Yoo bilbilli kee sakatta\'ame, seenaa bilbilaa haquu hin dagatin.'
+                    )
+                  : tr(
+                      'Remember to clear recent calls if your phone is checked.',
+                      'ስልክዎ የሚፈተሽ ከሆነ ከጥሪ በኋላ የጥሪ ታሪክዎን ማጥፋትዎን አይርሱ።',
+                      'Yoo bilbilli kee sakatta\'ame, seenaa bilbilaa haquu hin dagatin.'
+                    )}
               </span>
             </p>
           </div>
 
           <select
-            aria-label="Filter One-Stop Centers by Ethiopian city"
+            aria-label={tr(
+              'Filter One-Stop Centers by Ethiopian city',
+              'አንድ-ማዕከላትን በከተማ ይምረጡ',
+              'Giddugaloota Tokkoo magaalaadhaan calali'
+            )}
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
             style={{
@@ -641,7 +669,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
               <div className="pr-3">
                 <p className="text-sm font-bold">{h.name}</p>
                 <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs">
-                  {h.is_24_7 ? '24/7 Free' : 'Free Service'}
+                  {h.is_24_7 ? tr('24/7 Free', '24/7 ነፃ', '24/7 Bilisaa') : tr('Free Service', 'ነፃ አገልግሎት', 'Tajaajila Bilisaa')}
                 </p>
               </div>
               <span
@@ -672,7 +700,7 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
               <div className="pr-3">
                 <p className="text-sm font-bold">{osc.name}</p>
                 <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs">
-                  {osc.city} · One-Stop Center
+                  {osc.city} · {tr('One-Stop Center', 'አንድ-ማዕከል', 'Giddugala Tokkoo')}
                 </p>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 font-mono-tabular text-xs font-bold text-white">

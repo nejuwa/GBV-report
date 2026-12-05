@@ -846,3 +846,36 @@ ALTER TABLE public.organizations
 ALTER TABLE public.reports
   ADD COLUMN IF NOT EXISTS is_minor boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS consent_scope text[] NOT NULL DEFAULT ARRAY['medical_only', 'psychosocial']::text[];
+
+-- ----------------------------------------------------------------------------
+-- 9. Case Inbox: internal notes, read receipts, system status messages
+-- ----------------------------------------------------------------------------
+
+ALTER TABLE public.report_messages
+  ADD COLUMN IF NOT EXISTS is_internal_note boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS read_at timestamptz,
+  ADD COLUMN IF NOT EXISTS sender_role text;
+
+ALTER TABLE public.report_messages
+  DROP CONSTRAINT IF EXISTS report_messages_sender_type_check;
+
+ALTER TABLE public.report_messages
+  ADD CONSTRAINT report_messages_sender_type_check
+  CHECK (sender_type IN ('survivor', 'responder', 'system'));
+
+ALTER TABLE public.report_messages
+  DROP CONSTRAINT IF EXISTS chk_report_messages_sender;
+
+ALTER TABLE public.report_messages
+  ADD CONSTRAINT chk_report_messages_sender CHECK (
+    (sender_type = 'survivor' AND responder_id IS NULL AND is_internal_note = false)
+    OR (sender_type = 'responder' AND responder_id IS NOT NULL)
+    OR (sender_type = 'system' AND is_internal_note = false)
+  );
+
+CREATE INDEX IF NOT EXISTS idx_report_messages_unread_survivor
+  ON public.report_messages (report_id, created_at DESC)
+  WHERE sender_type = 'survivor' AND is_read = false AND is_internal_note = false;
+
+COMMENT ON COLUMN public.report_messages.message_body IS
+  'Application-layer AES-256-GCM envelope (v1:keyId:iv:auth_tag:ciphertext). Never store plaintext.';

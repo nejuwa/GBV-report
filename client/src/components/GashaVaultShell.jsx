@@ -17,7 +17,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { useVault } from '../context/VaultContext.jsx';
-import { useAccessibility } from '../context/AccessibilityContext.jsx';
+import { useAccessibility, LANGUAGES } from '../context/AccessibilityContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import GbvOverviewDashboard from './GbvOverviewDashboard.jsx';
 import SupportDirectoryPanel from './vault/SupportDirectoryPanel.jsx';
@@ -44,10 +44,11 @@ export default function GashaVaultShell() {
   const { activeTab, setActiveTab, triggerPanicExit, unlockedCase } = useVault();
   const {
     language,
-    toggleLanguage,
+    setLanguage,
     discreetAudioMode,
     toggleDiscreetAudio,
     t,
+    tr,
   } = useAccessibility();
   const { themeMode, setThemeMode } = useTheme();
 
@@ -89,22 +90,23 @@ export default function GashaVaultShell() {
             {/* 3-Mode Theme Switcher (System | Light | Dark) */}
             <div
               role="group"
-              aria-label="Theme mode"
+              aria-label={t.theme.group}
               style={{
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
               }}
               className="inline-flex items-center rounded-full border p-0.5 text-xs"
             >
-              {THEME_OPTIONS.map(({ id, label, icon: Icon }) => {
+              {THEME_OPTIONS.map(({ id, icon: Icon }) => {
                 const isActive = themeMode === id;
+                const label = t.theme[id];
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => setThemeMode(id)}
                     aria-pressed={isActive}
-                    aria-label={`${label} theme`}
+                    aria-label={`${label} ${t.theme.suffix}`}
                     style={
                       isActive
                         ? {
@@ -122,53 +124,49 @@ export default function GashaVaultShell() {
               })}
             </div>
 
-            {/* EN | አማ Bilingual Pill */}
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              aria-label="Toggle English or Amharic"
+            {/* EN | አማ | OR Language Pill */}
+            <div
+              role="group"
+              aria-label={t.languageGroup}
               style={{
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
               }}
               className="relative flex items-center rounded-full border p-0.5 text-xs font-semibold"
             >
-              <span
-                style={{
-                  color: language === 'en' ? '#ffffff' : 'var(--text-secondary)',
-                }}
-                className="relative z-10 rounded-full px-2.5 py-1 transition"
-              >
-                {language === 'en' && (
-                  <motion.span
-                    layoutId="lang-pill"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                    className="absolute inset-0 -z-10 rounded-full"
-                  />
-                )}
-                EN
-              </span>
-              <span
-                style={{
-                  color: language === 'am' ? '#ffffff' : 'var(--text-secondary)',
-                }}
-                className="relative z-10 rounded-full px-2.5 py-1 transition"
-              >
-                {language === 'am' && (
-                  <motion.span
-                    layoutId="lang-pill"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                    className="absolute inset-0 -z-10 rounded-full"
-                  />
-                )}
-                አማ
-              </span>
-            </button>
+              {LANGUAGES.map(({ id, short }) => {
+                const isActive = language === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLanguage(id)}
+                    aria-pressed={isActive}
+                    aria-label={t.languageNames[id]}
+                    style={{
+                      color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                    }}
+                    className="relative z-10 rounded-full px-2.5 py-1 transition"
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="lang-pill"
+                        style={{ backgroundColor: 'var(--accent-primary)' }}
+                        className="absolute inset-0 -z-10 rounded-full"
+                      />
+                    )}
+                    {short}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Discreet Screen-Reader Audio Toggle */}
             <button
               type="button"
               onClick={toggleDiscreetAudio}
+              aria-pressed={!discreetAudioMode}
+              aria-label={discreetAudioMode ? t.headphonesOff : t.headphonesOn}
               style={{
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
@@ -289,9 +287,11 @@ export default function GashaVaultShell() {
           >
             <h2 className="text-lg font-bold">{t.tabs[activeTab]}</h2>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-2 text-sm">
-              {language === 'am'
-                ? 'ይህ ክፍል በቀጣዩ ደረጃ (Phase 8) ይሞላል።'
-                : 'Module ready for Phase 8 interactive workflow integration.'}
+              {tr(
+                'Module ready for Phase 8 interactive workflow integration.',
+                'ይህ ክፍል በቀጣዩ ደረጃ (Phase 8) ይሞላል።',
+                'Kutaan kun sadarkaa itti aanu (Phase 8) keessatti guutama.'
+              )}
             </p>
           </div>
         )}

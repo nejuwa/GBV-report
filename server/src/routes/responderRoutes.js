@@ -1,11 +1,69 @@
 import express from 'express';
-import { supabaseAdmin } from '../config/supabase.js';
+import { supabaseAdmin, supabaseAnon } from '../config/supabase.js';
 import { generalApiLimiter } from '../middleware/rateLimiter.js';
 import { requireResponderAuth, requireRoles } from '../middleware/responderAuth.js';
 import { logResponderAudit } from '../utils/auditLogger.js';
-import { encryptField, decryptField } from '../utils/fieldCrypto.js';
+import { decryptField } from '../utils/fieldCrypto.js';
+import {
+  loadResponderThread,
+  markThreadRead,
+  insertEncryptedMessage,
+  insertSystemStatusMessage,
+  toResponderMessage,
+  countUnreadByReport,
+  lastActivityByReport,
+} from '../utils/inboxMessages.js';
 
 const router = express.Router();
+
+router.post('/login', generalApiLimiter, async (req, res, next) => {
+  try {
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ error: 'email and password are required.' });
+    }
+    if (!supabaseAnon) {
+      return res.status(503).json({ error: 'Authentication service is not configured.' });
+    }
+
+    const { data, error } = await supabaseAnon.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (error || !data?.session?.access_token) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const { data: responder, error: responderError } = await supabaseAdmin
+      .from('responders')
+      .select('id, full_name, role, organization_id, is_2fa_enabled, is_active')
+      .eq('auth_user_id', data.user.id)
+      .maybeSingle();
+
+    if (responderError) {
+      return next(responderError);
+    }
+    if (!responder || responder.is_active !== true) {
+      return res.status(403).json({
+        error: 'Responder account is inactive or unauthorized',
+      });
+    }
+    if (responder.is_2fa_enabled !== true) {
+      return res.status(403).json({
+        error: 'Two-factor authentication (2FA) must be enabled to access responder tools',
+      });
+    }
+
+    return res.status(200).json({
+      access_token: data.session.access_token,
+      expires_at: data.session.expires_at,
+      responder,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 const CASE_RESPONDER_ROLES = [
   'super_admin',
@@ -93,6 +151,36 @@ async function fetchActiveSosBeacons(caseCodes) {
 }
 
 router.use(generalApiLimiter, requireResponderAuth);
+
+/**
+ * GET /api/responder/organizations
+ * Directory of referral-capable partner organizations for the split-pane workspace.
+ */
+router.get(
+  '/organizations',
+  requireRoles(...CASE_RESPONDER_ROLES),
+  async (_req, res, next) => {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('organizations')
+        .select(
+          'id, name, org_type, region, city, contact_phone, accepts_referrals, pep_kits_in_stock'
+        )
+        .order('name', { ascending: true });
+
+      if (error) {
+        return next(error);
+      }
+
+      return res.status(200).json({
+        count: (data || []).length,
+        organizations: data || [],
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 /**
  * GET /api/responder/me
@@ -186,11 +274,20 @@ router.get('/queue', requireRoles(...CASE_RESPONDER_ROLES), async (req, res, nex
       });
     }
 
+    const reportIds = reports.map((r) => r.id);
+    const [unreadMap, activityMap] = await Promise.all([
+      countUnreadByReport(reportIds, 'survivor'),
+      lastActivityByReport(reportIds),
+    ]);
+
     const queue = reports.map((report) => ({
       ...report,
       description_encrypted: decryptField(report.description_encrypted, report.case_code),
       safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
       active_sos_beacons: beaconsByCase.get(report.case_code) || [],
+      unread_count: unreadMap.get(report.id) || 0,
+      last_activity_at: activityMap.get(report.id) || report.updated_at || report.created_at,
+      has_active_sos: (beaconsByCase.get(report.case_code) || []).length > 0,
     }));
 
     return res.status(200).json({ count: queue.length, queue });
@@ -222,12 +319,8 @@ router.get(
         return res.status(404).json({ error: 'Case not found' });
       }
 
-      const [messagesRes, referralsRes, activeBeacons] = await Promise.all([
-        supabaseAdmin
-          .from('report_messages')
-          .select('id, sender_type, responder_id, message_body, is_read, created_at')
-          .eq('report_id', report.id)
-          .order('created_at', { ascending: true }),
+      const [decryptedMessages, referralsRes, activeBeacons] = await Promise.all([
+        loadResponderThread(report),
         supabaseAdmin
           .from('referrals')
           .select(
@@ -238,12 +331,11 @@ router.get(
         fetchActiveSosBeacons([report.case_code]),
       ]);
 
-      if (messagesRes.error) {
-        return next(messagesRes.error);
-      }
       if (referralsRes.error) {
         return next(referralsRes.error);
       }
+
+      await markThreadRead(report.id, ['survivor']);
 
       await logResponderAudit({
         responderId: req.responder.id,
@@ -259,15 +351,14 @@ router.get(
         safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
       };
 
-      const decryptedMessages = (messagesRes.data || []).map((msg) => ({
-        ...msg,
-        message_body: decryptField(msg.message_body, report.case_code),
-      }));
+      const survivorMessages = decryptedMessages.filter((m) => m.is_internal_note !== true);
+      const internalNotes = decryptedMessages.filter((m) => m.is_internal_note === true);
 
       return res.status(200).json({
         report: decryptedReport,
         safety_lock: buildSafetyLock(decryptedReport),
-        messages: decryptedMessages,
+        messages: survivorMessages,
+        internal_notes: internalNotes,
         referrals: referralsRes.data || [],
         active_sos_beacons: activeBeacons,
       });
@@ -331,6 +422,12 @@ router.patch(
         metadata: { case_code: report.case_code, ...updates },
       });
 
+      try {
+        await insertSystemStatusMessage(report, updates.status, updates.urgency_level);
+      } catch {
+        // System notice is best-effort and must not block triage updates.
+      }
+
       return res.status(200).json({ report });
     } catch (err) {
       return next(err);
@@ -360,6 +457,8 @@ router.post(
         });
       }
 
+      const isInternalNote = req.body?.is_internal_note === true;
+
       const { data: report, error: findError } = await supabaseAdmin
         .from('reports')
         .select('id, case_code')
@@ -373,16 +472,14 @@ router.post(
         return res.status(404).json({ error: 'Case not found' });
       }
 
-      const { data: message, error: insertError } = await supabaseAdmin
-        .from('report_messages')
-        .insert({
-          report_id: report.id,
-          sender_type: 'responder',
-          responder_id: req.responder.id,
-          message_body: encryptField(message_body.trim(), report.case_code),
-        })
-        .select('id, sender_type, responder_id, message_body, is_read, created_at')
-        .single();
+      const { data: message, error: insertError } = await insertEncryptedMessage({
+        reportId: report.id,
+        caseCode: report.case_code,
+        senderType: 'responder',
+        responderId: req.responder.id,
+        body: message_body.trim(),
+        isInternalNote,
+      });
 
       if (insertError) {
         return next(insertError);
@@ -390,17 +487,14 @@ router.post(
 
       await logResponderAudit({
         responderId: req.responder.id,
-        action: 'SEND_RESPONDER_MESSAGE',
+        action: isInternalNote ? 'SEND_INTERNAL_NOTE' : 'SEND_RESPONDER_MESSAGE',
         targetTable: 'report_messages',
         targetId: message.id,
-        metadata: { case_code: report.case_code },
+        metadata: { case_code: report.case_code, is_internal_note: isInternalNote },
       });
 
       return res.status(201).json({
-        message: {
-          ...message,
-          message_body: decryptField(message.message_body, report.case_code),
-        },
+        message: toResponderMessage(message, report.case_code),
       });
     } catch (err) {
       return next(err);
