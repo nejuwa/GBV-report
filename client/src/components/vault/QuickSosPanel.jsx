@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAccessibility } from '../../context/AccessibilityContext.jsx';
+import { useVault } from '../../context/VaultContext.jsx';
 
 const DURATION_OPTIONS = [30, 60, 120];
 
@@ -41,6 +42,7 @@ function formatCountdown(expiresAtIso) {
 
 export default function QuickSosPanel({ isPhoneMonitored = false }) {
   const { language, announce } = useAccessibility();
+  const { trustedContacts } = useVault();
   const isAm = language === 'am';
 
   // Pre-activation state
@@ -577,6 +579,34 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
       </section>
 
       {/* 1-Tap National & Local Emergency Speed-Dial Cards */}
+      {trustedContacts?.length > 0 && (
+        <section
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+          className="rounded-3xl border p-6 space-y-3"
+        >
+          <h3 className="text-base font-bold">
+            {isAm ? 'የእኔ የታመኑ የደህንነት እውቂያዎች' : 'My Trusted Safety Contacts'}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {trustedContacts.map((contact, idx) => (
+              <div
+                key={idx}
+                style={{
+                  backgroundColor: 'var(--bg-soft)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+                className="rounded-2xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-2"
+              >
+                <span>{contact}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section
         style={{
           backgroundColor: 'var(--bg-surface)',

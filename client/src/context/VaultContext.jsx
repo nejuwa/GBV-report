@@ -21,6 +21,7 @@ export function VaultProvider({ children }) {
   const [secretCode, setSecretCode] = useState(DEFAULT_SECRET_CODE);
   const [calcResetNonce, setCalcResetNonce] = useState(0);
   const [unlockedCase, setUnlockedCase] = useState(null);
+  const [trustedContacts, setTrustedContacts] = useState([]);
 
   const tapTimestampsRef = useRef([]);
 
@@ -36,6 +37,7 @@ export function VaultProvider({ children }) {
   const triggerPanicExit = useCallback(() => {
     setIsUnlocked(false);
     setUnlockedCase(null);
+    setTrustedContacts([]);
     setActiveTab('overview');
     setCalcResetNonce((n) => n + 1);
     announce(t.calculatorResetAnnouncement, 'assertive');
@@ -105,6 +107,8 @@ export function VaultProvider({ children }) {
       calcResetNonce,
       unlockedCase,
       setUnlockedCase,
+      trustedContacts,
+      setTrustedContacts,
       unlockVault,
       triggerPanicExit,
       lookupCaseWithPin,
@@ -115,6 +119,7 @@ export function VaultProvider({ children }) {
       secretCode,
       calcResetNonce,
       unlockedCase,
+      trustedContacts,
       unlockVault,
       triggerPanicExit,
       lookupCaseWithPin,

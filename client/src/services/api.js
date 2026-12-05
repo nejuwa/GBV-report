@@ -46,4 +46,37 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ case_code, pin }),
     }),
+  getCaseMessages: (caseCode, pin) =>
+    request(`/reports/${encodeURIComponent(caseCode)}/messages`, {
+      method: 'GET',
+      headers: pin ? { 'X-Case-Pin': pin } : {},
+    }),
+  sendCaseMessage: (caseCode, pin, message_body) =>
+    request(`/reports/${encodeURIComponent(caseCode)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ pin, message_body }),
+    }),
+  getSafetyPlan: (caseCode, pin) =>
+    request(`/reports/${encodeURIComponent(caseCode)}/safety-plan`, {
+      method: 'GET',
+      headers: pin ? { 'X-Case-Pin': pin } : {},
+    }),
+  saveSafetyPlan: (caseCode, pin, plan) =>
+    request(`/reports/${encodeURIComponent(caseCode)}/safety-plan`, {
+      method: 'PUT',
+      body: JSON.stringify({ pin, ...plan }),
+    }),
+  uploadEvidence: async (caseCode, pin, file) => {
+    const formData = new FormData();
+    formData.append('case_code', caseCode);
+    formData.append('pin', pin);
+    formData.append('file', file);
+    const res = await fetch(`${API_BASE}/evidence/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+    return data;
+  },
 };
