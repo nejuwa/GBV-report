@@ -16,6 +16,7 @@ import {
   HeartPulse,
   MessageCircleHeart,
   Shield,
+  Lock,
 } from 'lucide-react';
 import { useAccessibility } from '../context/AccessibilityContext.jsx';
 import { useVault } from '../context/VaultContext.jsx';
@@ -39,6 +40,49 @@ export default function GbvOverviewDashboard() {
   const { setActiveTab } = useVault();
   const [expandedForm, setExpandedForm] = useState('ipv');
   const isAm = language === 'am';
+
+  const pathways = [
+    {
+      id: 'report',
+      icon: FilePlus2,
+      urgent: false,
+      title: isAm ? 'ስም-አልባ ሪፖርት' : 'Anonymous Report',
+      desc: isAm
+        ? 'ያለ ስም ወይም መለያ ክስተቶችን በምስጢር ያስገቡ እና የክትትል ኮድ ያግኙ።'
+        : 'Submit a private, encrypted incident report with zero personal login and receive a secure case PIN.',
+      cta: isAm ? 'ሪፖርት ጀምር' : 'Start Report',
+    },
+    {
+      id: 'sos',
+      icon: AlertTriangle,
+      urgent: true,
+      title: isAm ? 'አስቸኳይ SOS እና ቢኮን' : 'Quick SOS & Beacon',
+      desc: isAm
+        ? 'አስቸኳይ የአደጋ ጊዜ መገኛዎን ያጋሩ ወይም በአንድ ንክኪ የድጋፍ መስመሮችን ይደውሉ።'
+        : 'Share a temporary live location beacon with a trusted contact or access 1-tap emergency dial.',
+      cta: isAm ? 'SOS ክፈት' : 'Open Quick SOS',
+    },
+    {
+      id: 'support',
+      icon: MapPin,
+      urgent: false,
+      title: isAm ? 'የድጋፍ ማዕከላት ፈልግ' : 'Find Support Centers',
+      desc: isAm
+        ? 'በአቅራቢያዎ የሚገኙ ነፃ የአንድ-ማዕከላትን፣ መጠለያዎችን እና የሕግ ድጋፍ ተቋማትን ያግኙ።'
+        : 'Locate verified Ethiopian One-Stop Centers, safe shelters, clinics, and free counseling nearby.',
+      cta: isAm ? 'ማዕከላትን ይመልከቱ' : 'Browse Directory',
+    },
+    {
+      id: 'legal',
+      icon: Scale,
+      urgent: false,
+      title: isAm ? 'የሕግ መብቶች መመሪያ' : 'Legal Rights Guide',
+      desc: isAm
+        ? 'ስለ ኢትዮጵያ የሕግ ጥበቃዎች፣ የፍርድ ቤት ትዕዛዝ እና ነፃ የEWLA ድጋፍ ይወቁ።'
+        : 'Understand Ethiopian criminal & family protections, restraining steps, and free EWLA legal aid.',
+      cta: isAm ? 'መብቶችን ያንብቡ' : 'View Rights',
+    },
+  ];
 
   const comparisonRows = [
     {
@@ -75,43 +119,65 @@ export default function GbvOverviewDashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Calm 2-Zone Hero Banner */}
-      <section
+      {/* Calm Sanctuary Hero Banner with Ambient Background */}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
-          boxShadow: 'var(--shadow-card)',
+          boxShadow: 'var(--shadow-elevated)',
         }}
-        className="relative overflow-hidden rounded-2xl border p-5 sm:p-7 lg:p-8"
+        className="relative overflow-hidden rounded-3xl border p-5 sm:p-7 lg:p-9"
       >
+        {/* High-Quality Calm Silk Wave Background Image + Adaptive Scrim */}
+        <img
+          src="/images/hero-sanctuary.jpg"
+          alt=""
+          aria-hidden="true"
+          style={{ opacity: 'var(--hero-img-opacity)' }}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300"
+        />
         <div
           aria-hidden="true"
-          style={{
-            background:
-              'radial-gradient(circle at top right, var(--accent-soft), transparent 65%)',
-          }}
-          className="pointer-events-none absolute inset-0 opacity-80"
+          style={{ background: 'var(--hero-scrim)' }}
+          className="pointer-events-none absolute inset-0"
         />
 
         <div className="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <div
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-text)',
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>
-                {isAm
-                  ? 'ደህንነቱ የተጠበቀ · ሚስጥራዊ · ያለ መለያ'
-                  : 'Safe · Encrypted · Zero-Login Required'}
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent-border)',
+                  color: 'var(--accent-text)',
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-sm"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>
+                  {isAm
+                    ? 'ደህንነቱ የተጠበቀ · ሚስጥራዊ · ያለ መለያ'
+                    : 'Safe · Encrypted · Zero-Login Required'}
+                </span>
+              </span>
+
+              <span
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
+              >
+                <Lock className="h-3 w-3" />
+                <span>{isAm ? 'በESC ወዲያውኑ ይውጡ' : 'Press ESC anytime to exit'}</span>
               </span>
             </div>
 
-            <h2 className="mt-3.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-[34px] lg:leading-[1.18]">
               {isAm
                 ? 'እርስዎ ብቻዎን አይደሉም — ጥቃት በፍፁም የእርስዎ ጥፋት አይደለም'
                 : 'You Are Not Alone — Violence Is Never Your Fault'}
@@ -119,24 +185,24 @@ export default function GbvOverviewDashboard() {
 
             <p
               style={{ color: 'var(--text-secondary)' }}
-              className="mt-2.5 max-w-2xl text-sm leading-relaxed sm:text-[15px]"
+              className="mt-3 max-w-2xl text-sm leading-relaxed sm:text-[15px]"
             >
               {isAm
                 ? 'ጋሻ (Gasha) በኢትዮጵያ ውስጥ በፆታ ላይ የተመሰረተ ጥቃት (GBV) ተጎጂዎችን በሚስጥር፣ ያለምንም መለያ (Zero-Login) ከነፃ የሕክምና፣ የስነ-ልቦና፣ የመጠለያ እና የሕግ ድጋፍ ተቋማት ጋር ያገናኛል።'
                 : 'Gasha silently connects survivors and bystanders across Ethiopia to free One-Stop Centers, 72-hour HIV PEP medical care, EWLA legal aid, and safe shelters—with zero account required and instant Quick-Exit protection.'}
             </p>
 
-            {/* Primary Actions */}
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            {/* Primary Actions with Smooth Hover Micro-Interactions */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('report')}
                 style={{ backgroundColor: 'var(--accent-primary)' }}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-[0.99] sm:text-sm"
+                className="group inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-5 sm:py-3 sm:text-sm"
               >
-                <FilePlus2 className="h-4 w-4" />
+                <FilePlus2 className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                 <span>{isAm ? 'ስም-አልባ ሪፖርት አቅርብ' : 'Submit Anonymous Report'}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
 
               <button
@@ -147,9 +213,9 @@ export default function GbvOverviewDashboard() {
                   borderColor: 'var(--urgent-border)',
                   color: 'var(--urgent-text)',
                 }}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition hover:opacity-90 active:scale-[0.99] sm:text-sm"
+                className="group inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-4.5 sm:py-3 sm:text-sm"
               >
-                <AlertTriangle className="h-4 w-4" />
+                <AlertTriangle className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                 <span>{isAm ? 'አስቸኳይ SOS' : 'Quick SOS'}</span>
               </button>
 
@@ -157,72 +223,189 @@ export default function GbvOverviewDashboard() {
                 type="button"
                 onClick={() => setActiveTab('support')}
                 style={{
-                  backgroundColor: 'var(--bg-soft)',
+                  backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                   color: 'var(--text-primary)',
                 }}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition hover:opacity-90 active:scale-[0.99] sm:text-sm"
+                className="group inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-4.5 sm:py-3 sm:text-sm"
               >
-                <MapPin className="h-4 w-4" />
+                <MapPin className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                 <span>{isAm ? 'ድጋፍ ፈልግ' : 'Find Support'}</span>
               </button>
             </div>
           </div>
 
-          {/* Right Urgent Clinical Reminder Card */}
+          {/* Right Urgent Clinical Reminder Card + Minimal Sanctuary Illustration */}
           <div className="lg:col-span-4">
             <div
               style={{
-                backgroundColor: 'var(--urgent-soft)',
+                backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--urgent-border)',
+                boxShadow: 'var(--shadow-card)',
               }}
-              className="rounded-xl border p-4 sm:p-5"
+              className="group relative overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-hover)]"
             >
-              <div className="flex items-center gap-2">
-                <span
-                  style={{ color: 'var(--urgent-text)' }}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+              <div
+                aria-hidden="true"
+                style={{ backgroundColor: 'var(--urgent-soft)' }}
+                className="pointer-events-none absolute inset-0 opacity-65"
+              />
+              <div className="relative">
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    style={{ color: 'var(--urgent-text)' }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+                  >
+                    <Clock className="h-3.5 w-3.5" />
+                    {isAm ? 'የ72 ሰዓት አስቸኳይ ጊዜ' : '72-Hour Critical Window'}
+                  </span>
+
+                  {/* Custom Minimal Sanctuary / Medical Shield Illustration */}
+                  <svg
+                    width="42"
+                    height="42"
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0 opacity-90 transition-transform duration-300 group-hover:scale-105"
+                  >
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="22"
+                      fill="var(--bg-surface)"
+                      stroke="var(--urgent-border)"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M24 11L34 15.5V23.5C34 29.8 29.7 35.4 24 37C18.3 35.4 14 29.8 14 23.5V15.5L24 11Z"
+                      fill="var(--urgent-soft)"
+                      stroke="var(--urgent-text)"
+                      strokeWidth="1.75"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M24 19V29M19 24H29"
+                      stroke="var(--urgent-text)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+                <h3 className="mt-2 text-base font-bold">
+                  {isAm ? 'ነፃ የHIV PEP እና አስቸኳይ ሕክምና' : 'Free HIV PEP & Medical Care'}
+                </h3>
+                <p
+                  style={{ color: 'var(--text-secondary)' }}
+                  className="mt-1.5 text-xs leading-relaxed sm:text-[13px]"
                 >
-                  <Clock className="h-3.5 w-3.5" />
-                  {isAm ? 'የ72 ሰዓት አስቸኳይ ጊዜ' : '72-Hour Critical Window'}
-                </span>
+                  {isAm
+                    ? 'ፆታዊ ጥቃት በደረሰ በ72 ሰዓታት ውስጥ በአንድ-ማዕከላት ነፃ የHIV መከላከያ መድኃኒት ይሰጣል — የፖሊስ ወረቀት አያስፈልግም።'
+                    : 'Available free at Ethiopian One-Stop Centers within 72 hours of assault—no police report is required to receive care.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('sos')}
+                  style={{ color: 'var(--urgent-text)' }}
+                  className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold transition-all hover:underline"
+                >
+                  <span>{isAm ? 'አስቸኳይ እርዳታ ክፈት' : 'Access Emergency Care'}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
               </div>
-              <h3 className="mt-2 text-base font-bold">
-                {isAm ? 'ነፃ የHIV PEP እና አስቸኳይ ሕክምና' : 'Free HIV PEP & Medical Care'}
-              </h3>
-              <p
-                style={{ color: 'var(--text-secondary)' }}
-                className="mt-1.5 text-xs leading-relaxed sm:text-[13px]"
-              >
-                {isAm
-                  ? 'ፆታዊ ጥቃት በደረሰ በ72 ሰዓታት ውስጥ በአንድ-ማዕከላት ነፃ የHIV መከላከያ መድኃኒት ይሰጣል — የፖሊስ ወረቀት አያስፈልግም።'
-                  : 'Available free at Ethiopian One-Stop Centers within 72 hours of assault—no police report is required to receive care.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab('sos')}
-                style={{ color: 'var(--urgent-text)' }}
-                className="mt-3 inline-flex cursor-pointer items-center gap-1 text-xs font-bold hover:underline"
-              >
-                <span>{isAm ? 'አስቸኳይ እርዳታ ክፈት' : 'Access Emergency Care'}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
+
+      {/* Support Pathways — Clear Feature Guide */}
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, delay: 0.05, ease: 'easeOut' }}
+        aria-label={isAm ? 'ጋሻ እንዴት እንደሚረዳዎት' : 'How Gasha Supports You'}
+      >
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold tracking-tight sm:text-lg">
+              {isAm ? 'ጋሻ እንዴት ይረዳዎታል — ፈጣን አማራጮች' : 'How Gasha Supports You'}
+            </h3>
+            <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs sm:text-sm">
+              {isAm
+                ? 'እያንዳንዱ አገልግሎት ግላዊነትዎን ጠብቆ ቀጣዩን ደህንነቱ የተጠበቀ እርምጃ እንዲወስዱ ይረዳዎታል።'
+                : 'Choose the support tool you need right now—each option keeps your identity protected.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {pathways.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  boxShadow: 'var(--shadow-card)',
+                }}
+                className="group flex cursor-pointer flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-hover)] active:translate-y-0"
+              >
+                <div>
+                  <span
+                    style={{
+                      backgroundColor: item.urgent ? 'var(--urgent-soft)' : 'var(--accent-soft)',
+                      color: item.urgent ? 'var(--urgent-text)' : 'var(--accent-text)',
+                    }}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h4 className="mt-3.5 text-sm font-bold tracking-tight sm:text-[15px]">
+                    {item.title}
+                  </h4>
+                  <p
+                    style={{ color: 'var(--text-secondary)' }}
+                    className="mt-1.5 text-xs leading-relaxed"
+                  >
+                    {item.desc}
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    color: item.urgent ? 'var(--urgent-text)' : 'var(--accent-text)',
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold"
+                >
+                  <span>{item.cta}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </motion.section>
 
       {/* National Indicators Grid */}
-      <section aria-label={isAm ? 'የኢትዮጵያ ብሔራዊ መረጃዎች' : 'Ethiopia National Indicators'}>
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.34, delay: 0.1, ease: 'easeOut' }}
+        aria-label={isAm ? 'የኢትዮጵያ ብሔራዊ መረጃዎች' : 'Ethiopia National Indicators'}
+      >
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="text-base font-bold tracking-tight sm:text-lg">
               {isAm ? 'የኢትዮጵያ ብሔራዊ አመልካቾች' : 'National Context & Key Indicators'}
             </h3>
-            <p style={{ color: 'var(--text-secondary)' }} className="text-xs sm:text-sm">
+            <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs sm:text-sm">
               {isAm
-                ? 'በኢትዮጵያ የተረጋገጡ የGBV መረጃዎች እና የምላሽ መስፈርቶች'
-                : 'Verified Ethiopian prevalence figures and emergency response standards'}
+                ? 'በኢትዮጵያ የተረጋገጡ የGBV መረጃዎች እና የምላሽ መስፈርቶች — ለግንዛቤ እና ለአፋጣኝ እርምጃ'
+                : 'Verified Ethiopian prevalence figures and emergency response standards to guide timely care'}
             </p>
           </div>
         </div>
@@ -240,7 +423,7 @@ export default function GbvOverviewDashboard() {
                   borderColor: 'var(--border-subtle)',
                   boxShadow: 'var(--shadow-card)',
                 }}
-                className="flex flex-col justify-between rounded-2xl border p-5 transition-transform duration-200 hover:-translate-y-0.5"
+                className="group flex flex-col justify-between rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-hover)]"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -249,7 +432,7 @@ export default function GbvOverviewDashboard() {
                         backgroundColor: isUrgent ? 'var(--urgent-soft)' : 'var(--accent-soft)',
                         color: isUrgent ? 'var(--urgent-text)' : 'var(--accent-text)',
                       }}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
                     >
                       <KpiIcon className="h-4 w-4" />
                     </span>
@@ -280,22 +463,29 @@ export default function GbvOverviewDashboard() {
                   style={{ backgroundColor: 'var(--bg-soft)' }}
                   className="mt-4 h-1.5 w-full overflow-hidden rounded-full"
                 >
-                  <div
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${kpi.progress}%` }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
                     style={{
-                      width: `${kpi.progress}%`,
                       backgroundColor: isUrgent ? 'var(--urgent-text)' : 'var(--accent-primary)',
                     }}
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full"
                   />
                 </div>
               </article>
             );
           })}
         </div>
-      </section>
+      </motion.section>
 
       {/* Split Content: Forms & Legal Rights (Left) + Critical Windows (Right) */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.36, delay: 0.14, ease: 'easeOut' }}
+        className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
+      >
         {/* Interactive Forms of GBV & Ethiopian Legal Rights */}
         <section
           style={{
@@ -311,10 +501,10 @@ export default function GbvOverviewDashboard() {
                 ? 'የGBV ዓይነቶች እና የኢትዮጵያ የሕግ ጥበቃዎች'
                 : 'Forms of GBV & Your Ethiopian Legal Protections'}
             </h3>
-            <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs sm:text-sm">
+            <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed sm:text-sm">
               {isAm
-                ? 'ተገቢውን የሕግ ጥበቃ እና የድጋፍ አማራጭ ለማየት አንዱን ይምረጡ'
-                : 'Select a category to view legal protections and safe reporting options'}
+                ? 'ተገቢውን የሕግ ጥበቃ፣ ምሳሌዎች እና የድጋፍ አማራጭ ለማየት አንዱን ይምረጡ።'
+                : 'Tap any category below to read applicable Ethiopian laws, real-world examples, and direct help options.'}
             </p>
           </div>
 
@@ -329,13 +519,13 @@ export default function GbvOverviewDashboard() {
                     backgroundColor: isOpen ? 'var(--bg-surface)' : 'var(--bg-soft)',
                     borderColor: isOpen ? 'var(--accent-border)' : 'var(--border-subtle)',
                   }}
-                  className="overflow-hidden rounded-xl border transition-colors"
+                  className="overflow-hidden rounded-xl border transition-all duration-200 hover:border-[var(--accent-border)]"
                 >
                   <button
                     type="button"
                     onClick={() => setExpandedForm(isOpen ? null : item.id)}
                     aria-expanded={isOpen}
-                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold"
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold transition-colors hover:opacity-90"
                   >
                     <span>{copy.title}</span>
                     <ChevronDown
@@ -351,7 +541,7 @@ export default function GbvOverviewDashboard() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
                         style={{ borderColor: 'var(--border-subtle)' }}
                         className="border-t px-4 py-3.5 text-sm"
                       >
@@ -378,10 +568,10 @@ export default function GbvOverviewDashboard() {
                           style={{
                             backgroundColor: 'var(--accent-primary)',
                           }}
-                          className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                          className="group mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md"
                         >
                           <span>{isAm ? 'በደህንነት እርዳታ ያግኙ' : 'Get Help / Report Safely'}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                         </button>
                       </motion.div>
                     )}
@@ -410,10 +600,10 @@ export default function GbvOverviewDashboard() {
                 ? 'የኢትዮጵያ ቁልፍ አመልካቾች እና የምላሽ ጊዜያት'
                 : 'Key Indicators & Response Windows'}
             </h3>
-            <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs">
+            <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
               {isAm
-                ? 'ብሔራዊ መስፈርቶች እና አስቸኳይ የሕክምና ጊዜያት'
-                : 'National standards and time-sensitive medical care windows'}
+                ? 'ብሔራዊ መስፈርቶች እና አፋጣኝ የሕክምና እና የቅብብሎሽ የጊዜ ገደቦች'
+                : 'National context and critical medical & referral time windows for immediate action'}
             </p>
           </div>
 
@@ -421,7 +611,7 @@ export default function GbvOverviewDashboard() {
             {comparisonRows.map((row) => (
               <div
                 key={row.label}
-                className="flex flex-col justify-between gap-1.5 px-5 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-6"
+                className="flex flex-col justify-between gap-1.5 px-5 py-3.5 transition-colors hover:bg-[var(--bg-soft)] sm:flex-row sm:items-center sm:gap-4 sm:px-6"
               >
                 <dt className="text-xs font-medium leading-snug sm:text-[13px]">
                   {row.label}
@@ -450,88 +640,111 @@ export default function GbvOverviewDashboard() {
             ))}
           </dl>
         </section>
-      </div>
+      </motion.div>
 
-      {/* One-Stop Center 4 Pillars */}
-      <section
+      {/* One-Stop Center 4 Pillars with Subtle Editorial Visual Backdrop */}
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, delay: 0.18, ease: 'easeOut' }}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
           boxShadow: 'var(--shadow-card)',
         }}
-        className="rounded-2xl border p-5 sm:p-6"
+        className="relative overflow-hidden rounded-3xl border p-5 sm:p-6 lg:p-7"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent-text)',
-              }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-            >
-              <HeartHandshake className="h-5 w-5" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold tracking-tight sm:text-lg">
-                {isAm
-                  ? 'በኢትዮጵያ አንድ-ማዕከላት (One-Stop Centers) የሚሰጡ የተቀናጁ አገልግሎቶች'
-                  : 'Inside an Ethiopian One-Stop Center: 4 Pillars Under One Roof'}
-              </h3>
-              <p style={{ color: 'var(--text-secondary)' }} className="text-xs sm:text-sm">
-                {isAm
-                  ? 'ሁሉም አገልግሎቶች በአንድ ቦታ እና በነፃ ይሰጣሉ'
-                  : 'Coordinated, confidential, and free survivor care in a single safe location'}
-              </p>
+        <img
+          src="/images/care-pathway-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          style={{ opacity: 'var(--pathway-img-opacity)' }}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          style={{ background: 'var(--pathway-scrim)' }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        <div className="relative">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent-border)',
+                  color: 'var(--accent-text)',
+                }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+              >
+                <HeartHandshake className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold tracking-tight sm:text-lg">
+                  {isAm
+                    ? 'በኢትዮጵያ አንድ-ማዕከላት (One-Stop Centers) የሚሰጡ የተቀናጁ አገልግሎቶች'
+                    : 'Inside an Ethiopian One-Stop Center: 4 Pillars Under One Roof'}
+                </h3>
+                <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs leading-relaxed sm:text-sm">
+                  {isAm
+                    ? 'ሁሉም የሕክምና፣ የስነ-ልቦና፣ የሕግ እና የጥበቃ አገልግሎቶች በአንድ ደህንነቱ የተጠበቀ ቦታ በነፃ ይሰጣሉ።'
+                    : 'Coordinated, confidential, and free survivor care delivered together in a single safe location.'}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {OSC_PILLARS.map((pillar, index) => {
-            const copy = isAm ? pillar.am : pillar.en;
-            const PillarIcon = PILLAR_ICONS[index] || HeartHandshake;
-            return (
-              <div
-                key={pillar.step}
-                style={{
-                  backgroundColor: 'var(--bg-soft)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-                className="flex flex-col justify-between rounded-xl border p-4 transition-colors hover:border-[var(--accent-border)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span
-                      style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        color: 'var(--accent-text)',
-                        borderColor: 'var(--border-subtle)',
-                      }}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border"
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {OSC_PILLARS.map((pillar, index) => {
+              const copy = isAm ? pillar.am : pillar.en;
+              const PillarIcon = PILLAR_ICONS[index] || HeartHandshake;
+              return (
+                <div
+                  key={pillar.step}
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                    boxShadow: 'var(--shadow-card)',
+                  }}
+                  className="group flex flex-col justify-between rounded-2xl border p-4.5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-hover)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent-text)',
+                          borderColor: 'var(--accent-border)',
+                        }}
+                        className="flex h-9 w-9 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105"
+                      >
+                        <PillarIcon className="h-4 w-4" />
+                      </span>
+                      <span
+                        style={{
+                          backgroundColor: 'var(--bg-soft)',
+                          color: 'var(--text-muted)',
+                        }}
+                        className="rounded-full px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold tracking-wider"
+                      >
+                        STEP {pillar.step}
+                      </span>
+                    </div>
+                    <h4 className="mt-3.5 text-sm font-semibold">{copy.title}</h4>
+                    <p
+                      style={{ color: 'var(--text-secondary)' }}
+                      className="mt-1.5 text-xs leading-relaxed"
                     >
-                      <PillarIcon className="h-4 w-4" />
-                    </span>
-                    <span
-                      style={{ color: 'var(--text-muted)' }}
-                      className="font-mono-tabular text-[11px] font-bold tracking-wider"
-                    >
-                      STEP {pillar.step}
-                    </span>
+                      {copy.desc}
+                    </p>
                   </div>
-                  <h4 className="mt-3 text-sm font-semibold">{copy.title}</h4>
-                  <p
-                    style={{ color: 'var(--text-secondary)' }}
-                    className="mt-1 text-xs leading-relaxed"
-                  >
-                    {copy.desc}
-                  </p>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }

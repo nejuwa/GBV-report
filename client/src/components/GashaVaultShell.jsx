@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   PhoneCall,
   LogOut,
@@ -105,9 +105,9 @@ export default function GashaVaultShell() {
                     borderColor: 'var(--border-subtle)',
                     color: 'var(--text-secondary)',
                   }}
-                  className="hidden items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium md:inline-flex"
+                  className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium lg:inline-flex"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
                   {isAm ? 'ያለ መለያ · ሚስጥራዊ' : 'Zero-Login · Private'}
                 </span>
               </div>
@@ -162,36 +162,32 @@ export default function GashaVaultShell() {
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
               }}
-              className="relative flex cursor-pointer items-center rounded-full border p-0.5 text-xs font-semibold"
+              className="flex cursor-pointer items-center rounded-full border p-0.5 text-xs font-semibold"
             >
               <span
-                style={{
-                  color: language === 'en' ? '#ffffff' : 'var(--text-secondary)',
-                }}
-                className="relative z-10 rounded-full px-2.5 py-1 transition"
+                style={
+                  language === 'en'
+                    ? {
+                        backgroundColor: 'var(--accent-primary)',
+                        color: '#ffffff',
+                      }
+                    : { color: 'var(--text-secondary)' }
+                }
+                className="rounded-full px-2.5 py-1 transition-colors duration-150"
               >
-                {language === 'en' && (
-                  <motion.span
-                    layoutId="lang-pill"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                    className="absolute inset-0 -z-10 rounded-full"
-                  />
-                )}
                 EN
               </span>
               <span
-                style={{
-                  color: language === 'am' ? '#ffffff' : 'var(--text-secondary)',
-                }}
-                className="relative z-10 rounded-full px-2.5 py-1 transition"
+                style={
+                  language === 'am'
+                    ? {
+                        backgroundColor: 'var(--accent-primary)',
+                        color: '#ffffff',
+                      }
+                    : { color: 'var(--text-secondary)' }
+                }
+                className="rounded-full px-2.5 py-1 transition-colors duration-150"
               >
-                {language === 'am' && (
-                  <motion.span
-                    layoutId="lang-pill"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                    className="absolute inset-0 -z-10 rounded-full"
-                  />
-                )}
                 አማ
               </span>
             </button>
@@ -207,7 +203,7 @@ export default function GashaVaultShell() {
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition hover:opacity-90 sm:px-3"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-all duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle-hover)] sm:px-3"
             >
               {discreetAudioMode ? (
                 <>
@@ -227,7 +223,7 @@ export default function GashaVaultShell() {
               type="button"
               onClick={triggerPanicExit}
               aria-label={t.panicExit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-500 active:scale-[0.98] sm:px-3.5"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-rose-500 hover:shadow-md active:translate-y-0 active:scale-[0.98] sm:px-3.5"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="sm:hidden">ESC</span>
@@ -256,7 +252,11 @@ export default function GashaVaultShell() {
                   style={{
                     color: isActive ? '#ffffff' : 'var(--text-secondary)',
                   }}
-                  className="relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors hover:opacity-95 sm:px-3.5 sm:py-2"
+                  className={`group relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 sm:px-3.5 sm:py-2 ${
+                    isActive
+                      ? ''
+                      : 'hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]'
+                  }`}
                 >
                   {isActive && (
                     <motion.span
@@ -266,7 +266,7 @@ export default function GashaVaultShell() {
                       className="absolute inset-0 rounded-xl shadow-sm"
                     />
                   )}
-                  <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                  <Icon className="relative z-10 h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:scale-110" />
                   <span className="relative z-10">{t.tabs[id]}</span>
                 </button>
               );
@@ -283,8 +283,19 @@ export default function GashaVaultShell() {
         }}
         className="border-b"
       >
-        <div className="mx-auto max-w-6xl px-4 py-2.5 sm:px-6">
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
+            <span
+              style={{ color: 'var(--text-secondary)' }}
+              className="inline-flex items-center gap-1.5"
+            >
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              {isAm
+                ? 'ነፃ የ24/7 አስቸኳይ የስልክ መስመሮች — ለመደወል ይንኩ'
+                : '24/7 Free Confidential Hotlines — Tap to Dial'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {hotlines.map((h) => (
               <a
                 key={h.phone}
@@ -293,15 +304,16 @@ export default function GashaVaultShell() {
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                   color: 'var(--text-primary)',
+                  boxShadow: 'var(--shadow-card)',
                 }}
-                className="group flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs transition hover:border-[var(--accent-border)]"
+                className="group flex items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md sm:px-3"
               >
                 <span
                   style={{
                     backgroundColor: 'var(--accent-soft)',
                     color: 'var(--accent-text)',
                   }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-105 group-hover:bg-[var(--accent-primary)] group-hover:text-white"
                 >
                   <PhoneCall className="h-3.5 w-3.5" />
                 </span>
@@ -311,7 +323,7 @@ export default function GashaVaultShell() {
                   </div>
                   <div
                     style={{ color: 'var(--text-secondary)' }}
-                    className="truncate text-[11px] font-medium"
+                    className="text-[11px] font-medium leading-snug sm:truncate"
                   >
                     {h.label}
                   </div>
@@ -322,64 +334,74 @@ export default function GashaVaultShell() {
         </div>
       </div>
 
-      {/* Main Content Area */}
+      {/* Main Content Area with Smooth Section Transitions */}
       <main
         role="main"
         className="mx-auto max-w-6xl px-4 py-6 text-[15px] leading-relaxed sm:px-6 sm:py-8"
       >
-        {activeTab === 'overview' ? (
-          <GbvOverviewDashboard />
-        ) : activeTab === 'sos' ? (
-          <QuickSosPanel isPhoneMonitored={unlockedCase?.is_phone_monitored === true} />
-        ) : activeTab === 'support' ? (
-          <SupportDirectoryPanel />
-        ) : activeTab === 'legal' ? (
-          <LegalRightsPanel />
-        ) : (
-          <div
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              boxShadow: 'var(--shadow-card)',
-            }}
-            className="mx-auto max-w-xl rounded-2xl border p-8 text-center sm:p-10"
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            <div
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-text)',
-              }}
-              className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border"
-            >
-              <ActiveTabIcon className="h-6 w-6" />
-            </div>
-            <h2 className="mt-4 text-lg font-bold tracking-tight sm:text-xl">
-              {t.tabs[activeTab]}
-            </h2>
-            <p
-              style={{ color: 'var(--text-secondary)' }}
-              className="mt-2 text-sm leading-relaxed"
-            >
-              {isAm
-                ? 'ይህ ክፍል በቀጣዩ ደረጃ (Phase 8) ይሞላል።'
-                : 'Module ready for Phase 8 interactive workflow integration.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              style={{
-                backgroundColor: 'var(--bg-soft)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-              className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition hover:opacity-90"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {isAm ? 'ወደ አጠቃላይ እይታ ተመለስ' : 'Back to Overview'}
-            </button>
-          </div>
-        )}
+            {activeTab === 'overview' ? (
+              <GbvOverviewDashboard />
+            ) : activeTab === 'sos' ? (
+              <QuickSosPanel isPhoneMonitored={unlockedCase?.is_phone_monitored === true} />
+            ) : activeTab === 'support' ? (
+              <SupportDirectoryPanel />
+            ) : activeTab === 'legal' ? (
+              <LegalRightsPanel />
+            ) : (
+              <div
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  boxShadow: 'var(--shadow-card)',
+                }}
+                className="mx-auto max-w-xl rounded-2xl border p-8 text-center sm:p-10"
+              >
+                <div
+                  style={{
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent-border)',
+                    color: 'var(--accent-text)',
+                  }}
+                  className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border"
+                >
+                  <ActiveTabIcon className="h-6 w-6" />
+                </div>
+                <h2 className="mt-4 text-lg font-bold tracking-tight sm:text-xl">
+                  {t.tabs[activeTab]}
+                </h2>
+                <p
+                  style={{ color: 'var(--text-secondary)' }}
+                  className="mt-2 text-sm leading-relaxed"
+                >
+                  {isAm
+                    ? 'ይህ ክፍል በቀጣዩ ደረጃ (Phase 8) ይሞላል።'
+                    : 'Module ready for Phase 8 interactive workflow integration.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('overview')}
+                  style={{
+                    backgroundColor: 'var(--bg-soft)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
+                  className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-sm"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  {isAm ? 'ወደ አጠቃላይ እይታ ተመለስ' : 'Back to Overview'}
+                </button>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
     </div>
   );
