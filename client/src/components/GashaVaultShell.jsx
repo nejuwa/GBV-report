@@ -344,7 +344,6 @@ export default function GashaVaultShell() {
         </div>
       </div>
 
-<<<<<<< HEAD
       {/* Main Content Area with Smooth Section Transitions */}
       <main
         role="main"
@@ -357,63 +356,6 @@ export default function GashaVaultShell() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-=======
-        {/* Clean Navigation Tabs */}
-        <nav
-          aria-label="Vault navigation"
-          className="mx-auto flex max-w-5xl gap-1.5 overflow-x-auto px-4 py-2"
-        >
-          {TAB_CONFIG.map(({ id, icon: Icon }) => {
-            const isActive = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                style={{
-                  color: isActive ? '#ffffff' : 'var(--text-secondary)',
-                }}
-                className="relative inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition"
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="vault-active-tab"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                    className="absolute inset-0 rounded-xl"
-                  />
-                )}
-                <Icon className="relative z-10 h-3.5 w-3.5" />
-                <span className="relative z-10">{t.tabs[id]}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </header>
-
-      {/* Main Content */}
-      <main role="main" className="mx-auto max-w-5xl px-4 py-6 text-[15px] leading-relaxed">
-        {activeTab === 'overview' ? (
-          <GbvOverviewDashboard />
-        ) : activeTab === 'sos' ? (
-          <QuickSosPanel isPhoneMonitored={unlockedCase?.is_phone_monitored === true} />
-        ) : activeTab === 'support' ? (
-          <SupportDirectoryPanel />
-        ) : activeTab === 'legal' ? (
-          <LegalRightsPanel />
-        ) : activeTab === 'report' ? (
-          <AnonymousReportPanel />
-        ) : activeTab === 'inbox' ? (
-          <CaseInboxPanel />
-        ) : activeTab === 'safety' ? (
-          <SafetyPlanPanel />
-        ) : (
-          <div
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-            }}
-            className="rounded-2xl border p-8 text-center"
->>>>>>> 7ffa54b (Describe your update here)
           >
             {activeTab === 'overview' ? (
               <GbvOverviewDashboard />
@@ -423,6 +365,12 @@ export default function GashaVaultShell() {
               <SupportDirectoryPanel />
             ) : activeTab === 'legal' ? (
               <LegalRightsPanel />
+            ) : activeTab === 'report' ? (
+              <AnonymousReportPanel />
+            ) : activeTab === 'inbox' ? (
+              <CaseInboxPanel />
+            ) : activeTab === 'safety' ? (
+              <SafetyPlanPanel />
             ) : (
               <div
                 style={{
