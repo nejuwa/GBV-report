@@ -3,6 +3,7 @@
 declare module '*.jsx' {
   const component: any;
   export default component;
+  export const ThemeProvider: any;
   export const AccessibilityProvider: any;
   export const useAccessibility: any;
   export const VaultProvider: any;

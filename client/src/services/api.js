@@ -36,8 +36,8 @@ export const api = {
   revokeSosBeacon: (token) =>
     request(`/sos/beacon/${encodeURIComponent(token)}`, { method: 'DELETE' }),
   getResources: (params = '') => request(`/resources${params}`),
-  getNearestResources: (lat, lng) =>
-    request(`/resources/nearest?lat=${lat}&lng=${lng}`),
+  getNearestResources: (lat, lng, limit = 10) =>
+    request(`/resources/nearest?lat=${lat}&lng=${lng}&limit=${limit}`),
   getGuides: (lang = 'both') => request(`/guides?lang=${lang}`),
   submitReport: (payload) =>
     request('/reports', { method: 'POST', body: JSON.stringify(payload) }),

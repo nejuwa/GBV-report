@@ -20,6 +20,9 @@ import { useVault } from '../context/VaultContext.jsx';
 import { useAccessibility } from '../context/AccessibilityContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import GbvOverviewDashboard from './GbvOverviewDashboard.jsx';
+import SupportDirectoryPanel from './vault/SupportDirectoryPanel.jsx';
+import QuickSosPanel from './vault/QuickSosPanel.jsx';
+import LegalRightsPanel from './vault/LegalRightsPanel.jsx';
 
 const TAB_CONFIG = [
   { id: 'overview', icon: BarChart3 },
@@ -38,7 +41,7 @@ const THEME_OPTIONS = [
 ];
 
 export default function GashaVaultShell() {
-  const { activeTab, setActiveTab, triggerPanicExit } = useVault();
+  const { activeTab, setActiveTab, triggerPanicExit, unlockedCase } = useVault();
   const {
     language,
     toggleLanguage,
@@ -270,6 +273,12 @@ export default function GashaVaultShell() {
       <main role="main" className="mx-auto max-w-5xl px-4 py-6 text-[15px] leading-relaxed">
         {activeTab === 'overview' ? (
           <GbvOverviewDashboard />
+        ) : activeTab === 'sos' ? (
+          <QuickSosPanel isPhoneMonitored={unlockedCase?.is_phone_monitored === true} />
+        ) : activeTab === 'support' ? (
+          <SupportDirectoryPanel />
+        ) : activeTab === 'legal' ? (
+          <LegalRightsPanel />
         ) : (
           <div
             style={{
