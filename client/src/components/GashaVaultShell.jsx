@@ -18,7 +18,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useVault } from '../context/VaultContext.jsx';
-import { useAccessibility } from '../context/AccessibilityContext.jsx';
+import { useAccessibility, LANGUAGES } from '../context/AccessibilityContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import GbvOverviewDashboard from './GbvOverviewDashboard.jsx';
 import SupportDirectoryPanel from './vault/SupportDirectoryPanel.jsx';
@@ -45,14 +45,13 @@ export default function GashaVaultShell() {
   const { activeTab, setActiveTab, triggerPanicExit, unlockedCase } = useVault();
   const {
     language,
-    toggleLanguage,
+    setLanguage,
     discreetAudioMode,
     toggleDiscreetAudio,
     t,
+    tr,
   } = useAccessibility();
   const { themeMode, setThemeMode } = useTheme();
-
-  const isAm = language === 'am';
 
   const hotlines = [
     { phone: '991', label: t.hotlines.police },
@@ -115,7 +114,7 @@ export default function GashaVaultShell() {
                   className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium lg:inline-flex"
                 >
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                  {isAm ? 'ያለ መለያ · ሚስጥራዊ' : 'Zero-Login · Private'}
+                  {tr('Zero-Login · Private', 'ያለ መለያ · ሚስጥራዊ', 'Seenuu Malee · Dhuunfaa')}
                 </span>
               </div>
             </div>
@@ -125,23 +124,24 @@ export default function GashaVaultShell() {
             {/* 3-Mode Theme Switcher (System | Light | Dark) */}
             <div
               role="group"
-              aria-label="Theme mode"
+              aria-label={t.theme.group}
               style={{
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
               }}
               className="inline-flex items-center rounded-full border p-0.5 text-xs"
             >
-              {THEME_OPTIONS.map(({ id, label, icon: Icon }) => {
+              {THEME_OPTIONS.map(({ id, icon: Icon }) => {
                 const isActive = themeMode === id;
+                const label = t.theme[id];
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => setThemeMode(id)}
                     aria-pressed={isActive}
-                    aria-label={`${label} theme`}
-                    title={`${label} theme`}
+                    aria-label={`${label} ${t.theme.suffix}`}
+                    title={`${label} ${t.theme.suffix}`}
                     style={
                       isActive
                         ? {
@@ -160,49 +160,47 @@ export default function GashaVaultShell() {
               })}
             </div>
 
-            {/* EN | አማ Bilingual Pill */}
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              aria-label="Toggle English or Amharic"
+            {/* EN | አማ | OR Language Pill */}
+            <div
+              role="group"
+              aria-label={t.languageGroup}
               style={{
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
               }}
-              className="flex cursor-pointer items-center rounded-full border p-0.5 text-xs font-semibold"
+              className="flex items-center rounded-full border p-0.5 text-xs font-semibold"
             >
-              <span
-                style={
-                  language === 'en'
-                    ? {
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--accent-fg)',
-                      }
-                    : { color: 'var(--text-secondary)' }
-                }
-                className="rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
-              >
-                EN
-              </span>
-              <span
-                style={
-                  language === 'am'
-                    ? {
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--accent-fg)',
-                      }
-                    : { color: 'var(--text-secondary)' }
-                }
-                className="rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
-              >
-                አማ
-              </span>
-            </button>
+              {LANGUAGES.map(({ id, short }) => {
+                const isActive = language === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLanguage(id)}
+                    aria-pressed={isActive}
+                    aria-label={t.languageNames[id]}
+                    title={t.languageNames[id]}
+                    style={
+                      isActive
+                        ? {
+                            backgroundColor: 'var(--accent-primary)',
+                            color: 'var(--accent-fg)',
+                          }
+                        : { color: 'var(--text-secondary)' }
+                    }
+                    className="cursor-pointer rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
+                  >
+                    {short}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Discreet Screen-Reader Audio Toggle */}
             <button
               type="button"
               onClick={toggleDiscreetAudio}
+              aria-pressed={!discreetAudioMode}
               aria-label={discreetAudioMode ? t.headphonesOff : t.headphonesOn}
               title={discreetAudioMode ? t.headphonesOff : t.headphonesOn}
               style={{
@@ -297,9 +295,11 @@ export default function GashaVaultShell() {
               className="inline-flex items-center gap-1.5"
             >
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {isAm
-                ? 'ነፃ የ24/7 አስቸኳይ የስልክ መስመሮች — ለመደወል ይንኩ'
-                : '24/7 Free Confidential Hotlines — Tap to Dial'}
+              {tr(
+                '24/7 Free Confidential Hotlines — Tap to Dial',
+                'ነፃ የ24/7 አስቸኳይ የስልክ መስመሮች — ለመደወል ይንኩ',
+                'Sararoota Bilbilaa Bilisaa fi Icciitii 24/7 — Bilbiluuf Tuqi'
+              )}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
@@ -388,9 +388,11 @@ export default function GashaVaultShell() {
                   style={{ color: 'var(--text-secondary)' }}
                   className="mt-2 text-sm leading-relaxed"
                 >
-                  {isAm
-                    ? 'ይህ ክፍል በቀጣዩ ደረጃ (Phase 8) ይሞላል።'
-                    : 'Module ready for Phase 8 interactive workflow integration.'}
+                  {tr(
+                    'Module ready for Phase 8 interactive workflow integration.',
+                    'ይህ ክፍል በቀጣዩ ደረጃ (Phase 8) ይሞላል።',
+                    'Kutaan kun sadarkaa itti aanu (Phase 8) keessatti guutama.'
+                  )}
                 </p>
                 <button
                   type="button"
@@ -403,7 +405,7 @@ export default function GashaVaultShell() {
                   className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-sm"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  {isAm ? 'ወደ አጠቃላይ እይታ ተመለስ' : 'Back to Overview'}
+                  {tr('Back to Overview', 'ወደ አጠቃላይ እይታ ተመለስ', 'Gara Waliigalaatti Deebi\'i')}
                 </button>
               </div>
             )}

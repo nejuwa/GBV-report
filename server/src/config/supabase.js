@@ -38,3 +38,14 @@ export const supabaseAdmin = createClient(
     },
   }
 );
+
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+
+export const supabaseAnon = SUPABASE_ANON_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    })
+  : null;

@@ -16,19 +16,22 @@ import { useAccessibility } from '../../context/AccessibilityContext.jsx';
 import { useVault } from '../../context/VaultContext.jsx';
 
 const TOPIC_FILTERS = [
-  { id: 'all', en: 'All Rights', am: 'ሁሉም መብቶች' },
-  { id: 'constitutional_equality', en: 'Constitutional & Equality', am: 'ሕገ መንግሥት እና እኩልነት' },
-  { id: 'criminal_protections', en: 'Criminal Protection & Assault', am: 'የወንጀል ጥበቃ' },
-  { id: 'survivor_centered_policy', en: '72h Medical & Policy', am: '72 ሰዓት ሕክምና እና ፖሊሲ' },
-  { id: 'family_protection', en: 'Marriage & Family Rights', am: 'የጋብቻ እና የቤተሰብ መብት' },
-  { id: 'workplace_harassment', en: 'Workplace Harassment', am: 'የሥራ ቦታ ትንኮሳ' },
-  { id: 'digital_violence_tfgbv', en: 'Digital & Data Privacy', am: 'የዲጂታል እና የመረጃ ጥበቃ' },
+  { id: 'all', en: 'All Rights', am: 'ሁሉም መብቶች', om: 'Mirgoota Hunda' },
+  { id: 'constitutional_equality', en: 'Constitutional & Equality', am: 'ሕገ መንግሥት እና እኩልነት', om: 'Heera fi Walqixxummaa' },
+  { id: 'criminal_protections', en: 'Criminal Protection & Assault', am: 'የወንጀል ጥበቃ', om: 'Eegumsa Yakkaa' },
+  { id: 'survivor_centered_policy', en: '72h Medical & Policy', am: '72 ሰዓት ሕክምና እና ፖሊሲ', om: "Yaala Sa'aatii 72 fi Imaammata" },
+  { id: 'family_protection', en: 'Marriage & Family Rights', am: 'የጋብቻ እና የቤተሰብ መብት', om: "Mirga Gaa'elaa fi Maatii" },
+  { id: 'workplace_harassment', en: 'Workplace Harassment', am: 'የሥራ ቦታ ትንኮሳ', om: 'Dararaa Bakka Hojii' },
+  { id: 'digital_violence_tfgbv', en: 'Digital & Data Privacy', am: 'የዲጂታል እና የመረጃ ጥበቃ', om: 'Eegumsa Dijitaalaa fi Odeeffannoo' },
 ];
 
 export default function LegalRightsPanel() {
-  const { language, discreetAudioMode, announce } = useAccessibility();
+  const { language, discreetAudioMode, announce, tr, pick, speak, stopSpeaking } =
+    useAccessibility();
   const { setActiveTab } = useVault();
+  // Guide content in the database exists only in English and Amharic; Oromo falls back to English.
   const isAm = language === 'am';
+  const guideLang = isAm ? 'am' : 'en';
 
   const [guides, setGuides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +44,7 @@ export default function LegalRightsPanel() {
     let active = true;
     setLoading(true);
     api
-      .getGuides(language)
+      .getGuides(guideLang)
       .then((data) => {
         if (active) {
           setGuides(data.guides || []);
@@ -57,11 +60,9 @@ export default function LegalRightsPanel() {
 
     return () => {
       active = false;
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      stopSpeaking();
     };
-  }, [language]);
+  }, [guideLang, stopSpeaking]);
 
   const filteredGuides = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -88,7 +89,7 @@ export default function LegalRightsPanel() {
     }
 
     if (speakingId === guide.id) {
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       setSpeakingId(null);
       return;
     }
@@ -99,18 +100,14 @@ export default function LegalRightsPanel() {
     }
 
     setAudioWarningId(null);
-    window.speechSynthesis.cancel();
     const text =
       guide.accessible_readout ||
       `${isAm ? guide.title_am : guide.title_en}. ${
         isAm ? guide.summary_am : guide.summary_en
       }`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = isAm ? 'am-ET' : 'en-US';
-    utterance.onend = () => setSpeakingId(null);
-    utterance.onerror = () => setSpeakingId(null);
     setSpeakingId(guide.id);
-    window.speechSynthesis.speak(utterance);
+    // Shared speech engine: picks an installed voice (or a fallback) so it never goes silent.
+    speak(text, { onEnd: () => setSpeakingId(null) });
   };
 
   return (
@@ -126,12 +123,14 @@ export default function LegalRightsPanel() {
         >
           <HeartPulse style={{ color: 'var(--accent-primary)' }} className="h-6 w-6" />
           <h3 className="mt-2.5 text-sm font-bold">
-            {isAm ? '1. ነፃ ሕክምና በቅድሚያ' : '1. Free Medical Care First'}
+            {tr('1. Free Medical Care First', '1. ነፃ ሕክምና በቅድሚያ', '1. Dursa Yaala Fayyaa Bilisaa')}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
-            {isAm
-              ? 'በኢትዮጵያ አንድ-ማዕከል ነፃ ድንገተኛ ሕክምና እና የ72 ሰዓት HIV PEP ለማግኘት የፖሊስ ወረቀት አያስፈልግም።'
-              : 'You do not need a police paper before receiving free emergency care and 72-hour HIV PEP at an Ethiopian One-Stop Center.'}
+            {tr(
+              'You do not need a police paper before receiving free emergency care and 72-hour HIV PEP at an Ethiopian One-Stop Center.',
+              'በኢትዮጵያ አንድ-ማዕከል ነፃ ድንገተኛ ሕክምና እና የ72 ሰዓት HIV PEP ለማግኘት የፖሊስ ወረቀት አያስፈልግም።',
+              "Giddugala Tokkoo Itoophiyaa keessatti yaala ariifachiisaa bilisaa fi HIV PEP sa'aatii 72 argachuuf waraqaan poolisii si hin barbaachisu."
+            )}
           </p>
         </div>
 
@@ -144,12 +143,14 @@ export default function LegalRightsPanel() {
         >
           <Scale style={{ color: 'var(--accent-primary)' }} className="h-6 w-6" />
           <h3 className="mt-2.5 text-sm font-bold">
-            {isAm ? '2. ነፃ የሕግ ውክልና (7711)' : '2. Free Legal Representation'}
+            {tr('2. Free Legal Representation', '2. ነፃ የሕግ ውክልና (7711)', "2. Bakka Bu'iinsa Seeraa Bilisaa (7711)")}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
-            {isAm
-              ? 'የኢትዮጵያ የሕግ ባለሙያ ሴቶች ማኅበር (7711) ነፃ የሕግ ምክር እና የፍርድ ቤት ውክልና ይሰጣል።'
-              : 'The Ethiopian Women Lawyers Association (7711) provides free legal counseling and court representation.'}
+            {tr(
+              'The Ethiopian Women Lawyers Association (7711) provides free legal counseling and court representation.',
+              'የኢትዮጵያ የሕግ ባለሙያ ሴቶች ማኅበር (7711) ነፃ የሕግ ምክር እና የፍርድ ቤት ውክልና ይሰጣል።',
+              "Waldaan Dubartoota Ogeeyyii Seeraa Itoophiyaa (7711) gorsa seeraa fi bakka bu'iinsa mana murtii bilisaan kenna."
+            )}
           </p>
         </div>
 
@@ -162,12 +163,14 @@ export default function LegalRightsPanel() {
         >
           <Lock style={{ color: 'var(--accent-primary)' }} className="h-6 w-6" />
           <h3 className="mt-2.5 text-sm font-bold">
-            {isAm ? '3. ጥብቅ ሚስጥራዊነት' : '3. Strict Confidentiality'}
+            {tr('3. Strict Confidentiality', '3. ጥብቅ ሚስጥራዊነት', '3. Icciitii Cimaa')}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
-            {isAm
-              ? 'በአዋጅ ቁጥር 1321/2016 እና በመስከረም 2018 መመሪያ መሠረት የሕክምናና የጉዳይ መረጃዎ ያለፈቃድዎ አይጋራም።'
-              : 'Under Proclamation No. 1321/2024 and the Sept 2025 Guideline, your records cannot be shared without explicit consent.'}
+            {tr(
+              'Under Proclamation No. 1321/2024 and the Sept 2025 Guideline, your records cannot be shared without explicit consent.',
+              'በአዋጅ ቁጥር 1321/2016 እና በመስከረም 2018 መመሪያ መሠረት የሕክምናና የጉዳይ መረጃዎ ያለፈቃድዎ አይጋራም።',
+              'Labsii Lak. 1321/2024 fi Qajeelfama Fulbaana 2025 irratti hundaa\'uun, galmeen kee hayyama kee malee hin qoodamu.'
+            )}
           </p>
         </div>
       </section>
@@ -190,9 +193,11 @@ export default function LegalRightsPanel() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
-              isAm
-                ? 'ሕግ፣ አንቀጽ ወይም ርዕስ ይፈልጉ...'
-                : 'Search Ethiopian laws, articles, or topics...'
+              tr(
+                'Search Ethiopian laws, articles, or topics...',
+                'ሕግ፣ አንቀጽ ወይም ርዕስ ይፈልጉ...',
+                'Seerota, keewwattoota ykn mata dureewwan barbaadi...'
+              )
             }
             style={{
               backgroundColor: 'var(--bg-soft)',
@@ -222,7 +227,7 @@ export default function LegalRightsPanel() {
                 }
                 className="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
               >
-                {isAm ? topic.am : topic.en}
+                {pick(topic)}
               </button>
             );
           })}
@@ -239,7 +244,7 @@ export default function LegalRightsPanel() {
           className="rounded-3xl border p-8 text-center text-sm"
         >
           <Loader2 className="mx-auto h-6 w-6 animate-spin" />
-          <p className="mt-2">{isAm ? 'በመጫን ላይ...' : 'Loading Ethiopian legal guides...'}</p>
+          <p className="mt-2">{tr('Loading Ethiopian legal guides...', 'በመጫን ላይ...', 'Fe\'aa jira...')}</p>
         </div>
       ) : (
         <motion.div layout className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -290,7 +295,7 @@ export default function LegalRightsPanel() {
                         className="mt-4 rounded-2xl p-4"
                       >
                         <p className="text-xs font-bold uppercase tracking-wide">
-                          {isAm ? 'በደህንነት ማድረግ የሚችሉት' : 'What You Can Do Safely'}
+                          {tr('What You Can Do Safely', 'በደህንነት ማድረግ የሚችሉት', 'Waan Nagaan Gochuu Dandeessu')}
                         </p>
                         <ol className="mt-2 space-y-1.5 text-xs leading-relaxed">
                           {steps.map((step, sIdx) => (
@@ -322,12 +327,12 @@ export default function LegalRightsPanel() {
                         {isSpeaking ? (
                           <>
                             <Square className="h-3.5 w-3.5 text-rose-500" />
-                            <span>{isAm ? 'ማንበብ አቁም' : 'Stop Audio'}</span>
+                            <span>{tr('Stop Audio', 'ማንበብ አቁም', 'Sagalee Dhaabi')}</span>
                           </>
                         ) : (
                           <>
                             <Volume2 className="h-3.5 w-3.5" />
-                            <span>{isAm ? 'በጥንቃቄ ያዳምጡ' : 'Listen Safely'}</span>
+                            <span>{tr('Listen Safely', 'በጥንቃቄ ያዳምጡ', 'Of Eeggachuun Dhaggeeffadhu')}</span>
                           </>
                         )}
                       </button>
@@ -335,16 +340,18 @@ export default function LegalRightsPanel() {
                       {audioWarningId === guide.id && (
                         <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-amber-500/15 px-3 py-2 text-xs text-amber-800">
                           <span>
-                            {isAm
-                              ? 'የጆሮ ማዳመጫ መገናኘቱን ያረጋግጡ።'
-                              : 'Discreet Audio Mode is on. Confirm headphones are connected.'}
+                            {tr(
+                              'Discreet Audio Mode is on. Confirm headphones are connected.',
+                              'የጆሮ ማዳመጫ መገናኘቱን ያረጋግጡ።',
+                              'Haalli Sagalee Icciitii banaadha. Gurra-dhageeffataan walqabachuu isaa mirkaneessi.'
+                            )}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleListenSafely(guide, true)}
                             className="rounded-lg bg-amber-600 px-2.5 py-1 font-bold text-white"
                           >
-                            {isAm ? 'አጫውት' : 'Play'}
+                            {tr('Play', 'አጫውት', 'Taphachiisi')}
                           </button>
                         </div>
                       )}
@@ -364,7 +371,7 @@ export default function LegalRightsPanel() {
                     >
                       <PhoneCall className="h-4 w-4" />
                       <span>
-                        {isAm ? 'EWLA ነፃ የሕግ ድጋፍ (7711)' : 'Call EWLA Free Legal Aid (7711)'}
+                        {tr('Call EWLA Free Legal Aid (7711)', 'EWLA ነፃ የሕግ ድጋፍ (7711)', 'Gargaarsa Seeraa Bilisaa EWLA Bilbili (7711)')}
                       </span>
                     </motion.a>
 
@@ -381,7 +388,7 @@ export default function LegalRightsPanel() {
                     >
                       <MapPin className="h-4 w-4" />
                       <span>
-                        {isAm ? 'የሕግ ድጋፍ / አንድ-ማዕከል ፈልግ' : 'Find Legal Aid / OSC'}
+                        {tr('Find Legal Aid / OSC', 'የሕግ ድጋፍ / አንድ-ማዕከል ፈልግ', 'Gargaarsa Seeraa / Giddugala Tokkoo Barbaadi')}
                       </span>
                     </motion.button>
                   </div>

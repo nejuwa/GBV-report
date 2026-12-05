@@ -64,16 +64,45 @@ export async function verifyPin(pin, pinHash) {
   return bcrypt.compare(pin, pinHash);
 }
 
+function decoyWellnessMessages() {
+  const base = Date.now() - 4 * 24 * 60 * 60 * 1000;
+  return [
+    {
+      id: '00000000-0000-4000-8000-000000000101',
+      sender_type: 'system',
+      sender_role: 'system',
+      message_body:
+        'Community wellness desk: public health information hours are weekdays 08:00–17:00.',
+      is_read: true,
+      read_at: new Date(base + 2 * 60 * 60 * 1000).toISOString(),
+      created_at: new Date(base).toISOString(),
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000102',
+      sender_type: 'system',
+      sender_role: 'system',
+      message_body:
+        'Seasonal vaccination and nutrition notices are posted on the national public health board.',
+      is_read: true,
+      read_at: new Date(base + 26 * 60 * 60 * 1000).toISOString(),
+      created_at: new Date(base + 24 * 60 * 60 * 1000).toISOString(),
+    },
+  ];
+}
+
 /**
  * Dual-PIN Coercion Defense:
  * Builds a realistic, benign closed inquiry payload returned under duress
  * with zero trauma history, responder notes, evidence files, or duress indicators.
+ * Never includes a duress/decoy flag — envelope matches a primary lookup.
  */
 export function buildDecoyCasePayload(caseCode) {
   const safeCode =
     typeof caseCode === 'string' && caseCode.trim().length > 0
       ? caseCode.trim()
       : 'GSH-0000-0000';
+
+  const updatedAt = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
 
   return {
     case_code: safeCode,
@@ -83,9 +112,38 @@ export function buildDecoyCasePayload(caseCode) {
     is_phone_monitored: false,
     inquiry_type: 'general_information',
     summary: 'Public helpline hours and general wellness directory inquiry — resolved.',
-    updated_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-    messages: [],
+    updated_at: updatedAt,
+    messages: decoyWellnessMessages(),
     evidence_files: [],
     referrals: [],
+  };
+}
+
+/**
+ * Lookup/inbox envelope that matches the primary PIN response shape so the
+ * client cannot fingerprint coercion mode from missing keys.
+ */
+export function buildDecoyLookupEnvelope(caseCode) {
+  const decoy = buildDecoyCasePayload(caseCode);
+  return {
+    report: {
+      case_code: decoy.case_code,
+      reporter_type: 'survivor',
+      incident_type: 'other',
+      site_of_violence: 'public_community',
+      urgency_level: decoy.urgency_level,
+      region: 'Ethiopia',
+      city: 'Nationwide',
+      subcity: null,
+      requires_pep_72h: false,
+      is_phone_monitored: false,
+      safe_contact_window: null,
+      description_encrypted: decoy.summary,
+      status: decoy.status,
+      created_at: decoy.updated_at,
+    },
+    messages: decoy.messages,
+    referrals: [],
+    evidence_files: [],
   };
 }

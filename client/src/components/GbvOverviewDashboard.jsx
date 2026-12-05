@@ -36,83 +36,74 @@ const KPI_ICONS = {
 const PILLAR_ICONS = [HeartPulse, MessageCircleHeart, Scale, Shield];
 
 export default function GbvOverviewDashboard() {
-  const { language } = useAccessibility();
+  const { tr, pick } = useAccessibility();
   const { setActiveTab } = useVault();
   const [expandedForm, setExpandedForm] = useState('ipv');
-  const isAm = language === 'am';
 
   const pathways = [
     {
       id: 'report',
       icon: FilePlus2,
       urgent: false,
-      title: isAm ? 'ስም-አልባ ሪፖርት' : 'Anonymous Report',
-      desc: isAm
-        ? 'ያለ ስም ወይም መለያ ክስተቶችን በምስጢር ያስገቡ እና የክትትል ኮድ ያግኙ።'
-        : 'Submit a private, encrypted incident report with zero personal login and receive a secure case PIN.',
-      cta: isAm ? 'ሪፖርት ጀምር' : 'Start Report',
+      title: tr('Anonymous Report', 'ስም-አልባ ሪፖርት', 'Gabaasa Maqaa Malee'),
+      desc: tr('Submit a private, encrypted incident report with zero personal login and receive a secure case PIN.', 'ያለ ስም ወይም መለያ ክስተቶችን በምስጢር ያስገቡ እና የክትትል ኮድ ያግኙ።', 'Gabaasa taatee dhuunfaa fi icciitiin eegame seenuu malee galchi, PIN dhimmaa nagaa qabu argadhu.'),
+      cta: tr('Start Report', 'ሪፖርት ጀምር', 'Gabaasa Jalqabi'),
     },
     {
       id: 'sos',
       icon: AlertTriangle,
       urgent: true,
-      title: isAm ? 'አስቸኳይ SOS እና ቢኮን' : 'Quick SOS & Beacon',
-      desc: isAm
-        ? 'አስቸኳይ የአደጋ ጊዜ መገኛዎን ያጋሩ ወይም በአንድ ንክኪ የድጋፍ መስመሮችን ይደውሉ።'
-        : 'Share a temporary live location beacon with a trusted contact or access 1-tap emergency dial.',
-      cta: isAm ? 'SOS ክፈት' : 'Open Quick SOS',
+      title: tr('Quick SOS & Beacon', 'አስቸኳይ SOS እና ቢኮን', 'SOS Ariifachiisaa fi Mallattoo'),
+      desc: tr('Share a temporary live location beacon with a trusted contact or access 1-tap emergency dial.', 'አስቸኳይ የአደጋ ጊዜ መገኛዎን ያጋሩ ወይም በአንድ ንክኪ የድጋፍ መስመሮችን ይደውሉ።', 'Mallattoo bakka kallattii yeroo nama amanamaa waliin qoodi, ykn tuqaa tokkoon bilbila ariifachiisaa bilbili.'),
+      cta: tr('Open Quick SOS', 'SOS ክፈት', 'SOS Ariifachiisaa Bani'),
     },
     {
       id: 'support',
       icon: MapPin,
       urgent: false,
-      title: isAm ? 'የድጋፍ ማዕከላት ፈልግ' : 'Find Support Centers',
-      desc: isAm
-        ? 'በአቅራቢያዎ የሚገኙ ነፃ የአንድ-ማዕከላትን፣ መጠለያዎችን እና የሕግ ድጋፍ ተቋማትን ያግኙ።'
-        : 'Locate verified Ethiopian One-Stop Centers, safe shelters, clinics, and free counseling nearby.',
-      cta: isAm ? 'ማዕከላትን ይመልከቱ' : 'Browse Directory',
+      title: tr('Find Support Centers', 'የድጋፍ ማዕከላት ፈልግ', 'Giddugaloota Deeggarsaa Barbaadi'),
+      desc: tr('Locate verified Ethiopian One-Stop Centers, safe shelters, clinics, and free counseling nearby.', 'በአቅራቢያዎ የሚገኙ ነፃ የአንድ-ማዕከላትን፣ መጠለያዎችን እና የሕግ ድጋፍ ተቋማትን ያግኙ።', "Giddugaloota Tokkoo mirkanaa'an, iddoowwan baqannaa nagaa, kilinikoota fi gorsa bilisaa siif dhihoo jiran argadhu."),
+      cta: tr('Browse Directory', 'ማዕከላትን ይመልከቱ', 'Galmee Ilaali'),
     },
     {
       id: 'legal',
       icon: Scale,
       urgent: false,
-      title: isAm ? 'የሕግ መብቶች መመሪያ' : 'Legal Rights Guide',
-      desc: isAm
-        ? 'ስለ ኢትዮጵያ የሕግ ጥበቃዎች፣ የፍርድ ቤት ትዕዛዝ እና ነፃ የEWLA ድጋፍ ይወቁ።'
-        : 'Understand Ethiopian criminal & family protections, restraining steps, and free EWLA legal aid.',
-      cta: isAm ? 'መብቶችን ያንብቡ' : 'View Rights',
+      title: tr('Legal Rights Guide', 'የሕግ መብቶች መመሪያ', 'Qajeelfama Mirgoota Seeraa'),
+      desc: tr('Understand Ethiopian criminal & family protections, restraining steps, and free EWLA legal aid.', 'ስለ ኢትዮጵያ የሕግ ጥበቃዎች፣ የፍርድ ቤት ትዕዛዝ እና ነፃ የEWLA ድጋፍ ይወቁ።', 'Eegumsa seera yakkaa fi maatii Itoophiyaa, tarkaanfii ittisaa fi gargaarsa seeraa bilisaa EWLA hubadhu.'),
+      cta: tr('View Rights', 'መብቶችን ያንብቡ', 'Mirgoota Ilaali'),
     },
   ];
 
   const comparisonRows = [
     {
-      label: isAm ? 'የሴት ልጅ ግርዛት (2016 vs 2024–25)' : 'FGM/C Prevalence (2016 vs. 2024–25)',
-      value: isAm ? 'ከ65% ወደ 48.5% ቀንሷል' : 'Declined from 65% to 48.5% (EDHS)',
+      label: tr('FGM/C Prevalence (2016 vs. 2024–25)', 'የሴት ልጅ ግርዛት (2016 vs 2024–25)', 'Dhaqna Qabaa (2016 vs 2024–25)'),
+      value: tr('Declined from 65% to 48.5% (EDHS)', 'ከ65% ወደ 48.5% ቀንሷል', "65% irraa gara 48.5%tti gadi bu'eera (EDHS)"),
       urgent: false,
     },
     {
-      label: isAm ? 'የሴቶች የግል ስልክ ባለቤትነት' : 'Women Personal Mobile Ownership',
+      label: tr('Women Personal Mobile Ownership', 'የሴቶች የግል ስልክ ባለቤትነት', 'Abbummaa Bilbila Dhuunfaa Dubartootaa'),
       value: '44.4% – 53.8% (EDHS / UN Women)',
       urgent: false,
     },
     {
-      label: isAm ? 'የሴቶች የበይነመረብ ተጠቃሚነት' : 'Women Internet Usage',
+      label: tr('Women Internet Usage', 'የሴቶች የበይነመረብ ተጠቃሚነት', 'Fayyadama Interneetii Dubartootaa'),
       value: '15% – 21.8% (Shared-Phone Risk)',
       urgent: false,
     },
     {
-      label: isAm ? 'የቅብብሎሽ SLA ገደብ' : 'Referral Escalation SLA',
-      value: isAm ? '30 ደቂቃ' : '30 minutes',
+      label: tr('Referral Escalation SLA', 'የቅብብሎሽ SLA ገደብ', 'Daangaa SLA Riferaalaa'),
+      value: tr('30 minutes', '30 ደቂቃ', 'Daqiiqaa 30'),
       urgent: true,
     },
     {
-      label: isAm ? 'የHIV PEP መድኃኒት ጊዜ' : 'HIV PEP Medical Window',
-      value: isAm ? '72 ሰዓታት (ነፃ)' : '72 hours (Free at OSCs)',
+      label: tr('HIV PEP Medical Window', 'የHIV PEP መድኃኒት ጊዜ', 'Yeroo Qoricha HIV PEP'),
+      value: tr('72 hours (Free at OSCs)', '72 ሰዓታት (ነፃ)', "Sa'aatii 72 (Bilisaan)"),
       urgent: true,
     },
     {
-      label: isAm ? 'ድንገተኛ እርግዝና መከላከያ' : 'Emergency Contraception Window',
-      value: isAm ? '120 ሰዓታት' : '120 hours',
+      label: tr('Emergency Contraception Window', 'ድንገተኛ እርግዝና መከላከያ', 'Ittisa Ulfaa Ariifachiisaa'),
+      value: tr('120 hours', '120 ሰዓታት', "Sa'aatii 120"),
       urgent: true,
     },
   ];
@@ -161,9 +152,7 @@ export default function GbvOverviewDashboard() {
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>
-                  {isAm
-                    ? 'ደህንነቱ የተጠበቀ · ሚስጥራዊ · ያለ መለያ'
-                    : 'Safe · Encrypted · Zero-Login Required'}
+                  {tr('Safe · Encrypted · Zero-Login Required', 'ደህንነቱ የተጠበቀ · ሚስጥራዊ · ያለ መለያ', 'Nagaa · Icciitiin Eegame · Seenuu Hin Barbaachisu')}
                 </span>
               </span>
 
@@ -176,23 +165,19 @@ export default function GbvOverviewDashboard() {
                 className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium"
               >
                 <Lock className="h-3 w-3" />
-                <span>{isAm ? 'በESC ወዲያውኑ ይውጡ' : 'Press ESC anytime to exit'}</span>
+                <span>{tr('Press ESC anytime to exit', 'በESC ወዲያውኑ ይውጡ', "Ba'uuf yeroo kamiyyuu ESC tuqi")}</span>
               </span>
             </div>
 
             <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-[34px] lg:leading-[1.18]">
-              {isAm
-                ? 'እርስዎ ብቻዎን አይደሉም — ጥቃት በፍፁም የእርስዎ ጥፋት አይደለም'
-                : 'You Are Not Alone — Violence Is Never Your Fault'}
+              {tr('You Are Not Alone — Violence Is Never Your Fault', 'እርስዎ ብቻዎን አይደሉም — ጥቃት በፍፁም የእርስዎ ጥፋት አይደለም', 'Kophaa Kee Miti — Miidhaan Gonkumaa Dogoggora Kee Miti')}
             </h2>
 
             <p
               style={{ color: 'var(--text-secondary)' }}
               className="mt-3 max-w-2xl text-sm leading-relaxed sm:text-[15px]"
             >
-              {isAm
-                ? 'ጋሻ (Gasha) በኢትዮጵያ ውስጥ በፆታ ላይ የተመሰረተ ጥቃት (GBV) ተጎጂዎችን በሚስጥር፣ ያለምንም መለያ (Zero-Login) ከነፃ የሕክምና፣ የስነ-ልቦና፣ የመጠለያ እና የሕግ ድጋፍ ተቋማት ጋር ያገናኛል።'
-                : 'Gasha silently connects survivors and bystanders across Ethiopia to free One-Stop Centers, 72-hour HIV PEP medical care, EWLA legal aid, and safe shelters—with zero account required and instant Quick-Exit protection.'}
+              {tr('Gasha silently connects survivors and bystanders across Ethiopia to free One-Stop Centers, 72-hour HIV PEP medical care, EWLA legal aid, and safe shelters—with zero account required and instant Quick-Exit protection.', 'ጋሻ (Gasha) በኢትዮጵያ ውስጥ በፆታ ላይ የተመሰረተ ጥቃት (GBV) ተጎጂዎችን በሚስጥር፣ ያለምንም መለያ (Zero-Login) ከነፃ የሕክምና፣ የስነ-ልቦና፣ የመጠለያ እና የሕግ ድጋፍ ተቋማት ጋር ያገናኛል።', "Gaashaan miidhamtoota miidhaa saalaa irratti hundaa'e (GBV) Itoophiyaa keessaa icciitiin, akkaawuntii tokko malee, Giddugaloota Tokkoo bilisaa, yaala HIV PEP sa'aatii 72, gargaarsa seeraa EWLA fi iddoowwan baqannaa nagaa waliin wal qunnamsiisa.")}
             </p>
 
             {/* Primary Actions with Smooth Hover Micro-Interactions */}
@@ -207,7 +192,7 @@ export default function GbvOverviewDashboard() {
                 className="group inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-5 sm:py-3 sm:text-sm"
               >
                 <FilePlus2 className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
-                <span>{isAm ? 'ስም-አልባ ሪፖርት አቅርብ' : 'Submit Anonymous Report'}</span>
+                <span>{tr('Submit Anonymous Report', 'ስም-አልባ ሪፖርት አቅርብ', 'Gabaasa Maqaa Malee Galchi')}</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
 
@@ -222,7 +207,7 @@ export default function GbvOverviewDashboard() {
                 className="group inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-4.5 sm:py-3 sm:text-sm"
               >
                 <AlertTriangle className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
-                <span>{isAm ? 'አስቸኳይ SOS' : 'Quick SOS'}</span>
+                <span>{tr('Quick SOS', 'አስቸኳይ SOS', 'SOS Ariifachiisaa')}</span>
               </button>
 
               <button
@@ -236,7 +221,7 @@ export default function GbvOverviewDashboard() {
                 className="group inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-4.5 sm:py-3 sm:text-sm"
               >
                 <MapPin className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
-                <span>{isAm ? 'ድጋፍ ፈልግ' : 'Find Support'}</span>
+                <span>{tr('Find Support', 'ድጋፍ ፈልግ', 'Deeggarsa Barbaadi')}</span>
               </button>
             </div>
           </div>
@@ -263,7 +248,7 @@ export default function GbvOverviewDashboard() {
                     className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
                   >
                     <Clock className="h-3.5 w-3.5" />
-                    {isAm ? 'የ72 ሰዓት አስቸኳይ ጊዜ' : '72-Hour Critical Window'}
+                    {tr('72-Hour Critical Window', 'የ72 ሰዓት አስቸኳይ ጊዜ', "Yeroo Murteessaa Sa'aatii 72")}
                   </span>
 
                   {/* Custom Minimal Sanctuary / Medical Shield Illustration */}
@@ -300,15 +285,13 @@ export default function GbvOverviewDashboard() {
                 </div>
 
                 <h3 className="mt-2 text-base font-bold">
-                  {isAm ? 'ነፃ የHIV PEP እና አስቸኳይ ሕክምና' : 'Free HIV PEP & Medical Care'}
+                  {tr('Free HIV PEP & Medical Care', 'ነፃ የHIV PEP እና አስቸኳይ ሕክምና', 'HIV PEP fi Yaala Fayyaa Bilisaa')}
                 </h3>
                 <p
                   style={{ color: 'var(--text-secondary)' }}
                   className="mt-1.5 text-xs leading-relaxed sm:text-[13px]"
                 >
-                  {isAm
-                    ? 'ፆታዊ ጥቃት በደረሰ በ72 ሰዓታት ውስጥ በአንድ-ማዕከላት ነፃ የHIV መከላከያ መድኃኒት ይሰጣል — የፖሊስ ወረቀት አያስፈልግም።'
-                    : 'Available free at Ethiopian One-Stop Centers within 72 hours of assault—no police report is required to receive care.'}
+                  {tr('Available free at Ethiopian One-Stop Centers within 72 hours of assault—no police report is required to receive care.', 'ፆታዊ ጥቃት በደረሰ በ72 ሰዓታት ውስጥ በአንድ-ማዕከላት ነፃ የHIV መከላከያ መድኃኒት ይሰጣል — የፖሊስ ወረቀት አያስፈልግም።', "Miidhaan erga gahee sa'aatii 72 keessatti Giddugaloota Tokkoo Itoophiyaa keessatti bilisaan ni argama — yaala argachuuf gabaasni poolisii hin barbaachisu.")}
                 </p>
                 <button
                   type="button"
@@ -316,7 +299,7 @@ export default function GbvOverviewDashboard() {
                   style={{ color: 'var(--urgent-text)' }}
                   className="mt-3.5 inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold transition-all hover:underline"
                 >
-                  <span>{isAm ? 'አስቸኳይ እርዳታ ክፈት' : 'Access Emergency Care'}</span>
+                  <span>{tr('Access Emergency Care', 'አስቸኳይ እርዳታ ክፈት', 'Yaala Ariifachiisaa Argadhu')}</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
               </div>
@@ -330,17 +313,15 @@ export default function GbvOverviewDashboard() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.32, delay: 0.05, ease: 'easeOut' }}
-        aria-label={isAm ? 'ጋሻ እንዴት እንደሚረዳዎት' : 'How Gasha Supports You'}
+        aria-label={tr('How Gasha Supports You', 'ጋሻ እንዴት እንደሚረዳዎት', 'Gaashaan Akkamitti Si Deeggara')}
       >
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="text-base font-bold tracking-tight sm:text-lg">
-              {isAm ? 'ጋሻ እንዴት ይረዳዎታል — ፈጣን አማራጮች' : 'How Gasha Supports You'}
+              {tr('How Gasha Supports You', 'ጋሻ እንዴት ይረዳዎታል — ፈጣን አማራጮች', 'Gaashaan Akkamitti Si Deeggara')}
             </h3>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs sm:text-sm">
-              {isAm
-                ? 'እያንዳንዱ አገልግሎት ግላዊነትዎን ጠብቆ ቀጣዩን ደህንነቱ የተጠበቀ እርምጃ እንዲወስዱ ይረዳዎታል።'
-                : 'Choose the support tool you need right now—each option keeps your identity protected.'}
+              {tr('Choose the support tool you need right now—each option keeps your identity protected.', 'እያንዳንዱ አገልግሎት ግላዊነትዎን ጠብቆ ቀጣዩን ደህንነቱ የተጠበቀ እርምጃ እንዲወስዱ ይረዳዎታል።', 'Meeshaa deeggarsaa amma si barbaachisu filadhu — filannoon hundi eenyummaa kee ni eega.')}
             </p>
           </div>
         </div>
@@ -401,24 +382,22 @@ export default function GbvOverviewDashboard() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.34, delay: 0.1, ease: 'easeOut' }}
-        aria-label={isAm ? 'የኢትዮጵያ ብሔራዊ መረጃዎች' : 'Ethiopia National Indicators'}
+        aria-label={tr('Ethiopia National Indicators', 'የኢትዮጵያ ብሔራዊ መረጃዎች', 'Agarsiistota Biyyaalessaa Itoophiyaa')}
       >
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="text-base font-bold tracking-tight sm:text-lg">
-              {isAm ? 'የኢትዮጵያ ብሔራዊ አመልካቾች' : 'National Context & Key Indicators'}
+              {tr('National Context & Key Indicators', 'የኢትዮጵያ ብሔራዊ አመልካቾች', 'Haala Biyyaalessaa fi Agarsiistota Ijoo')}
             </h3>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs sm:text-sm">
-              {isAm
-                ? 'በኢትዮጵያ የተረጋገጡ የGBV መረጃዎች እና የምላሽ መስፈርቶች — ለግንዛቤ እና ለአፋጣኝ እርምጃ'
-                : 'Verified Ethiopian prevalence figures and emergency response standards to guide timely care'}
+              {tr('Verified Ethiopian prevalence figures and emergency response standards to guide timely care', 'በኢትዮጵያ የተረጋገጡ የGBV መረጃዎች እና የምላሽ መስፈርቶች — ለግንዛቤ እና ለአፋጣኝ እርምጃ', "Lakkoofsota babal'ina mirkanaa'an fi sadarkaalee deebii ariifachiisaa Itoophiyaa, yaala yeroon kennamuuf")}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {ETHIOPIA_GBV_KPIS.map((kpi) => {
-            const copy = isAm ? kpi.am : kpi.en;
+            const copy = pick(kpi);
             const KpiIcon = KPI_ICONS[kpi.id] || ShieldAlert;
             const isUrgent = kpi.id === 'pep_window';
             return (
@@ -503,20 +482,16 @@ export default function GbvOverviewDashboard() {
         >
           <div className="mb-4">
             <h3 className="text-base font-bold tracking-tight sm:text-lg">
-              {isAm
-                ? 'የGBV ዓይነቶች እና የኢትዮጵያ የሕግ ጥበቃዎች'
-                : 'Forms of GBV & Your Ethiopian Legal Protections'}
+              {tr('Forms of GBV & Your Ethiopian Legal Protections', 'የGBV ዓይነቶች እና የኢትዮጵያ የሕግ ጥበቃዎች', 'Gosoota GBV fi Eegumsa Seeraa Itoophiyaa Kee')}
             </h3>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed sm:text-sm">
-              {isAm
-                ? 'ተገቢውን የሕግ ጥበቃ፣ ምሳሌዎች እና የድጋፍ አማራጭ ለማየት አንዱን ይምረጡ።'
-                : 'Tap any category below to read applicable Ethiopian laws, real-world examples, and direct help options.'}
+              {tr('Tap any category below to read applicable Ethiopian laws, real-world examples, and direct help options.', 'ተገቢውን የሕግ ጥበቃ፣ ምሳሌዎች እና የድጋፍ አማራጭ ለማየት አንዱን ይምረጡ።', 'Seerota Itoophiyaa, fakkeenyota fi filannoowwan gargaarsaa dubbisuuf ramaddii gadii kamiyyuu tuqi.')}
             </p>
           </div>
 
           <div className="space-y-2.5">
             {GBV_FORMS_AND_LAWS.map((item) => {
-              const copy = isAm ? item.am : item.en;
+              const copy = pick(item);
               const isOpen = expandedForm === item.id;
               return (
                 <div
@@ -577,7 +552,7 @@ export default function GbvOverviewDashboard() {
                           }}
                           className="group mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md"
                         >
-                          <span>{isAm ? 'በደህንነት እርዳታ ያግኙ' : 'Get Help / Report Safely'}</span>
+                          <span>{tr('Get Help / Report Safely', 'በደህንነት እርዳታ ያግኙ', 'Gargaarsa Argadhu / Nagaan Gabaasi')}</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                         </button>
                       </motion.div>
@@ -603,14 +578,10 @@ export default function GbvOverviewDashboard() {
             className="border-b px-5 py-4 sm:px-6"
           >
             <h3 className="text-base font-bold tracking-tight sm:text-lg">
-              {isAm
-                ? 'የኢትዮጵያ ቁልፍ አመልካቾች እና የምላሽ ጊዜያት'
-                : 'Key Indicators & Response Windows'}
+              {tr('Key Indicators & Response Windows', 'የኢትዮጵያ ቁልፍ አመልካቾች እና የምላሽ ጊዜያት', 'Agarsiistota Ijoo fi Yeroo Deebii')}
             </h3>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-xs leading-relaxed">
-              {isAm
-                ? 'ብሔራዊ መስፈርቶች እና አፋጣኝ የሕክምና እና የቅብብሎሽ የጊዜ ገደቦች'
-                : 'National context and critical medical & referral time windows for immediate action'}
+              {tr('National context and critical medical & referral time windows for immediate action', 'ብሔራዊ መስፈርቶች እና አፋጣኝ የሕክምና እና የቅብብሎሽ የጊዜ ገደቦች', 'Haala biyyaalessaa fi yeroo murteessoo yaalaa fi riferaalaa tarkaanfii ariifachiisaaf')}
             </p>
           </div>
 
@@ -692,14 +663,10 @@ export default function GbvOverviewDashboard() {
               </span>
               <div>
                 <h3 className="text-base font-bold tracking-tight sm:text-lg">
-                  {isAm
-                    ? 'በኢትዮጵያ አንድ-ማዕከላት (One-Stop Centers) የሚሰጡ የተቀናጁ አገልግሎቶች'
-                    : 'Inside an Ethiopian One-Stop Center: 4 Pillars Under One Roof'}
+                  {tr('Inside an Ethiopian One-Stop Center: 4 Pillars Under One Roof', 'በኢትዮጵያ አንድ-ማዕከላት (One-Stop Centers) የሚሰጡ የተቀናጁ አገልግሎቶች', 'Giddugala Tokkoo (One-Stop Center) Itoophiyaa Keessatti: Utubaalee 4 Bakka Tokkotti')}
                 </h3>
                 <p style={{ color: 'var(--text-secondary)' }} className="mt-0.5 text-xs leading-relaxed sm:text-sm">
-                  {isAm
-                    ? 'ሁሉም የሕክምና፣ የስነ-ልቦና፣ የሕግ እና የጥበቃ አገልግሎቶች በአንድ ደህንነቱ የተጠበቀ ቦታ በነፃ ይሰጣሉ።'
-                    : 'Coordinated, confidential, and free survivor care delivered together in a single safe location.'}
+                  {tr('Coordinated, confidential, and free survivor care delivered together in a single safe location.', 'ሁሉም የሕክምና፣ የስነ-ልቦና፣ የሕግ እና የጥበቃ አገልግሎቶች በአንድ ደህንነቱ የተጠበቀ ቦታ በነፃ ይሰጣሉ።', 'Kunuunsa miidhamtootaa walsimsiifame, icciitii fi bilisaa iddoo nagaa tokkotti kennamu.')}
                 </p>
               </div>
             </div>
@@ -707,7 +674,7 @@ export default function GbvOverviewDashboard() {
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {OSC_PILLARS.map((pillar, index) => {
-              const copy = isAm ? pillar.am : pillar.en;
+              const copy = pick(pillar);
               const PillarIcon = PILLAR_ICONS[index] || HeartHandshake;
               return (
                 <div
@@ -738,7 +705,7 @@ export default function GbvOverviewDashboard() {
                         }}
                         className="rounded-full px-2.5 py-0.5 font-mono-tabular text-[11px] font-bold tracking-wider"
                       >
-                        STEP {pillar.step}
+                        {tr('STEP', 'ደረጃ', 'TARKAANFII')} {pillar.step}
                       </span>
                     </div>
                     <h4 className="mt-3.5 text-sm font-semibold">{copy.title}</h4>

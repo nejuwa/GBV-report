@@ -14,15 +14,22 @@ import { useAccessibility } from './AccessibilityContext.jsx';
 const VaultContext = createContext(null);
 
 export function VaultProvider({ children }) {
-  const { announce, t } = useAccessibility();
+  const { announce, silenceAudio, t } = useAccessibility();
 
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [secretCode, setSecretCode] = useState(DEFAULT_SECRET_CODE);
   const [calcResetNonce, setCalcResetNonce] = useState(0);
   const [unlockedCase, setUnlockedCase] = useState(null);
+  const [vaultSession, setVaultSession] = useState(null);
 
   const tapTimestampsRef = useRef([]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = 'Smart Calc';
+    }
+  }, [isUnlocked, unlockedCase]);
 
   const unlockVault = useCallback(
     (initialTab = 'overview') => {
@@ -33,21 +40,61 @@ export function VaultProvider({ children }) {
     [announce]
   );
 
+  const clearCaseSession = useCallback(() => {
+    setUnlockedCase(null);
+    setVaultSession(null);
+  }, []);
+
   const triggerPanicExit = useCallback(() => {
+    // Stop any speech instantly and switch read-aloud off so nothing is heard after exit.
+    silenceAudio();
     setIsUnlocked(false);
     setUnlockedCase(null);
+    setVaultSession(null);
     setActiveTab('overview');
     setCalcResetNonce((n) => n + 1);
     announce(t.calculatorResetAnnouncement, 'assertive');
-  }, [announce, t.calculatorResetAnnouncement]);
+  }, [announce, silenceAudio, t.calculatorResetAnnouncement]);
+
+  const lockVault = useCallback(() => {
+    setUnlockedCase(null);
+    setVaultSession(null);
+    setActiveTab('inbox');
+    announce(t.lockVaultAnnouncement || 'Workspace locked', 'assertive');
+  }, [announce, t.lockVaultAnnouncement]);
 
   const lookupCaseWithPin = useCallback(async (caseCode, pin) => {
-    const result = await api.lookupCase(caseCode, pin);
+    const normalizedCode = String(caseCode || '').trim().toUpperCase();
+    const normalizedPin = String(pin || '').trim();
+    const result = await api.lookupCase(normalizedCode, normalizedPin);
+    setVaultSession({ caseCode: normalizedCode, pin: normalizedPin });
     setUnlockedCase(result);
     setIsUnlocked(true);
     setActiveTab('inbox');
     return result;
   }, []);
+
+  const refreshUnlockedCase = useCallback(async () => {
+    if (!vaultSession?.caseCode || !vaultSession?.pin) return null;
+    const result = await api.lookupCase(vaultSession.caseCode, vaultSession.pin);
+    setUnlockedCase(result);
+    return result;
+  }, [vaultSession]);
+
+  const sendCaseMessage = useCallback(
+    async (messageBody) => {
+      if (!vaultSession?.caseCode || !vaultSession?.pin) {
+        throw new Error('Case session is locked');
+      }
+      const data = await api.sendCaseMessage(
+        vaultSession.caseCode,
+        vaultSession.pin,
+        messageBody
+      );
+      return data.message;
+    },
+    [vaultSession]
+  );
 
   // Global Escape key, rapid triple-tap (<=600ms), visibilitychange, and window.blur panic exit
   useEffect(() => {
@@ -105,9 +152,14 @@ export function VaultProvider({ children }) {
       calcResetNonce,
       unlockedCase,
       setUnlockedCase,
+      vaultSession,
       unlockVault,
       triggerPanicExit,
+      lockVault,
+      clearCaseSession,
       lookupCaseWithPin,
+      refreshUnlockedCase,
+      sendCaseMessage,
     }),
     [
       isUnlocked,
@@ -115,9 +167,14 @@ export function VaultProvider({ children }) {
       secretCode,
       calcResetNonce,
       unlockedCase,
+      vaultSession,
       unlockVault,
       triggerPanicExit,
+      lockVault,
+      clearCaseSession,
       lookupCaseWithPin,
+      refreshUnlockedCase,
+      sendCaseMessage,
     ]
   );
 
