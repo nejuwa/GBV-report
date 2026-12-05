@@ -1,0 +1,28 @@
+# Render Blueprint for the Gasha API (Express server).
+# Render dashboard → New → Blueprint → pick this repo. Render asks for each
+# `sync: false` value; copy them from server/.env (never commit that file).
+services:
+  - type: web
+    name: gasha-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # Origin of the GitHub Pages site (no path), for CORS.
+      - key: CLIENT_ORIGIN
+        value: https://nejuwa.github.io
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: DATA_ENCRYPTION_KEY_PREVIOUS
+        sync: false

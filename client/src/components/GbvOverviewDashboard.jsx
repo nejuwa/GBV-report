@@ -124,7 +124,7 @@ export default function GbvOverviewDashboard() {
       >
         {/* High-Quality Calm Silk Wave Background Image + Adaptive Scrim */}
         <img
-          src="/images/hero-sanctuary.jpg"
+          src={`${import.meta.env.BASE_URL}images/hero-sanctuary.jpg`}
           alt=""
           aria-hidden="true"
           style={{
@@ -633,7 +633,7 @@ export default function GbvOverviewDashboard() {
         className="relative overflow-hidden rounded-3xl border p-5 sm:p-6 lg:p-7"
       >
         <img
-          src="/images/care-pathway-bg.jpg"
+          src={`${import.meta.env.BASE_URL}images/care-pathway-bg.jpg`}
           alt=""
           aria-hidden="true"
           style={{

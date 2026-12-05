@@ -8,7 +8,11 @@ import SosBeaconViewer from './components/SosBeaconViewer.jsx';
 
 function AppRouter() {
   const { isUnlocked } = useVault();
-  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  // Strip the deploy sub-path (e.g. /GBV-report on GitHub Pages) before matching routes.
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const fullPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const pathname =
+    base && fullPath.startsWith(base) ? fullPath.slice(base.length) || '/' : fullPath;
 
   if (pathname.startsWith('/sos/')) {
     const token = pathname.slice(5).split('/')[0];

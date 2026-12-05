@@ -165,7 +165,9 @@ export default function QuickSosPanel({ isPhoneMonitored = false }) {
 
   const handleShareBeacon = async () => {
     if (!activeBeacon) return;
-    const shareUrl = `${window.location.origin}${activeBeacon.share_path}`;
+    // Include the deploy sub-path (e.g. /GBV-report on GitHub Pages).
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const shareUrl = `${window.location.origin}${basePath}${activeBeacon.share_path}`;
     const shareText = tr(
       'Emergency Location — please open this temporary link:',
       'አስቸኳይ የደህንነት ቦታ መልዕክት — እባክዎ ይህን ሊንክ ይክፈቱ፦',

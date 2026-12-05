@@ -83,7 +83,7 @@ export default function GashaVaultShell() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-6">
           <div className="flex shrink-0 items-center gap-2 sm:min-w-0 sm:shrink sm:gap-2.5">
             <img
-              src="/images/gasha-logo.svg"
+              src={`${import.meta.env.BASE_URL}images/gasha-logo.svg`}
               alt=""
               aria-hidden="true"
               className="h-8 w-8 shrink-0 drop-shadow-xs sm:h-10 sm:w-10"
