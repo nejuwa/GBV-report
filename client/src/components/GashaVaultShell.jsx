@@ -12,7 +12,6 @@ import {
   FilePlus2,
   MessageSquareLock,
   Shield,
-  ShieldCheck,
   Monitor,
   Sun,
   Moon,
@@ -82,22 +81,30 @@ export default function GashaVaultShell() {
         className="sticky top-0 z-40 border-b backdrop-blur-md"
       >
         {/* Top Utility Row */}
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-text)',
-              }}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
-            >
-              <ShieldCheck className="h-4 w-4" />
-            </div>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
+          <div className="flex shrink-0 items-center gap-2 sm:min-w-0 sm:shrink sm:gap-2.5">
+            <img
+              src="/images/gasha-logo.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 drop-shadow-xs sm:h-10 sm:w-10"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="truncate text-sm font-bold tracking-tight sm:text-base">
-                  {t.vaultTitle}
+                  {t.vaultTitle.startsWith('ጋሻ') ? (
+                    <>
+                      <span
+                        style={{ color: 'var(--accent-hover)' }}
+                        className="text-lg font-extrabold leading-none sm:text-xl"
+                      >
+                        ጋሻ
+                      </span>
+                      <span className="hidden sm:inline">{t.vaultTitle.slice(2)}</span>
+                    </>
+                  ) : (
+                    t.vaultTitle
+                  )}
                 </h1>
                 <span
                   style={{
