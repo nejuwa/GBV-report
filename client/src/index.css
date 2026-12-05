@@ -2,66 +2,68 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #f6f8f7;
+  --bg-app: #f9f6f2;
   --bg-header: rgba(255, 255, 255, 0.88);
   --bg-surface: #ffffff;
-  --bg-soft: #eef3f1;
-  --bg-subtle-hover: #e3ece8;
-  --border-subtle: #dce5e1;
-  --border-strong: #c2d1cb;
-  --text-primary: #0f2426;
-  --text-secondary: #476164;
-  --text-muted: #688184;
-  --accent-primary: #0f766e;
-  --accent-hover: #0d625b;
-  --accent-soft: #e6f4f1;
-  --accent-text: #0f766e;
-  --accent-border: #99d5cd;
+  --bg-soft: #fff3e8;
+  --bg-subtle-hover: #fde8d4;
+  --border-subtle: #fbd9be;
+  --border-strong: #f5be92;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --text-muted: #8a827b;
+  --accent-primary: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(234, 88, 12, 0.12);
+  --accent-text: #c2410c;
+  --accent-border: rgba(234, 88, 12, 0.30);
   --urgent-soft: #fff1f2;
   --urgent-border: #fecdd3;
   --urgent-text: #be123c;
-  --shadow-card: 0 1px 2px rgba(15, 36, 38, 0.04), 0 4px 16px rgba(15, 36, 38, 0.04);
-  --shadow-elevated: 0 8px 28px rgba(15, 36, 38, 0.08);
-  --shadow-hover: 0 12px 30px rgba(15, 36, 38, 0.1);
-  --hero-img-opacity: 0.4;
-  --hero-scrim: linear-gradient(125deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 58%, rgba(230, 244, 241, 0.68) 100%);
-  --pathway-img-opacity: 0.28;
-  --pathway-scrim: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 248, 247, 0.85) 100%);
+  --shadow-card: 0 1px 2px rgba(26, 26, 26, 0.04), 0 4px 16px rgba(234, 88, 12, 0.05);
+  --shadow-elevated: 0 8px 28px rgba(26, 26, 26, 0.07);
+  --shadow-hover: 0 12px 30px rgba(234, 88, 12, 0.12);
+  --hero-img-opacity: 0.28;
+  --hero-scrim: linear-gradient(125deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 248, 241, 0.84) 58%, rgba(255, 243, 232, 0.76) 100%);
+  --pathway-img-opacity: 0.20;
+  --pathway-scrim: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(249, 246, 242, 0.86) 100%);
 }
 
 [data-theme="dark"] {
-  --bg-app: #0b1215;
-  --bg-header: rgba(14, 23, 27, 0.86);
-  --bg-surface: #111c20;
-  --bg-soft: #17262c;
-  --bg-subtle-hover: #1e3138;
-  --border-subtle: rgba(148, 179, 184, 0.14);
-  --border-strong: rgba(148, 179, 184, 0.25);
-  --text-primary: #edf4f5;
-  --text-secondary: #9eb4b8;
-  --text-muted: #789095;
-  --accent-primary: #0d9488;
-  --accent-hover: #14b8a6;
-  --accent-soft: rgba(20, 184, 166, 0.14);
-  --accent-text: #2dd4bf;
-  --accent-border: rgba(45, 212, 191, 0.28);
-  --urgent-soft: rgba(244, 63, 94, 0.12);
-  --urgent-border: rgba(244, 63, 94, 0.28);
+  --bg-app: #0b0b0c;
+  --bg-header: rgba(22, 22, 24, 0.88);
+  --bg-surface: #161618;
+  --bg-soft: #2a1a0e;
+  --bg-subtle-hover: #382313;
+  --border-subtle: #2e2e32;
+  --border-strong: #45454b;
+  --text-primary: #f5f1ec;
+  --text-secondary: #a8a29b;
+  --text-muted: #847e77;
+  --accent-primary: #fb923c;
+  --accent-hover: #f97316;
+  --accent-fg: #161618;
+  --accent-soft: rgba(251, 146, 60, 0.16);
+  --accent-text: #fb923c;
+  --accent-border: rgba(251, 146, 60, 0.34);
+  --urgent-soft: rgba(244, 63, 94, 0.14);
+  --urgent-border: rgba(244, 63, 94, 0.30);
   --urgent-text: #fda4af;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 20px rgba(0, 0, 0, 0.22);
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.38);
-  --shadow-hover: 0 16px 38px rgba(0, 0, 0, 0.46);
-  --hero-img-opacity: 0.22;
-  --hero-scrim: linear-gradient(125deg, rgba(17, 28, 32, 0.94) 0%, rgba(17, 28, 32, 0.84) 58%, rgba(13, 148, 136, 0.18) 100%);
-  --pathway-img-opacity: 0.16;
-  --pathway-scrim: linear-gradient(135deg, rgba(17, 28, 32, 0.95) 0%, rgba(23, 38, 44, 0.88) 100%);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.34), 0 6px 20px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 16px 38px rgba(0, 0, 0, 0.54);
+  --hero-img-opacity: 0.16;
+  --hero-scrim: linear-gradient(125deg, rgba(22, 22, 24, 0.95) 0%, rgba(22, 22, 24, 0.87) 58%, rgba(42, 26, 14, 0.72) 100%);
+  --pathway-img-opacity: 0.12;
+  --pathway-scrim: linear-gradient(135deg, rgba(22, 22, 24, 0.95) 0%, rgba(22, 22, 24, 0.89) 100%);
 }
 
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
-    background-color: #090d16;
-    color: #f1f5f9;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

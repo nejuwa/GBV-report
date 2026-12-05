@@ -169,7 +169,7 @@ export default function GashaVaultShell() {
                   language === 'en'
                     ? {
                         backgroundColor: 'var(--accent-primary)',
-                        color: '#ffffff',
+                        color: 'var(--accent-fg)',
                       }
                     : { color: 'var(--text-secondary)' }
                 }
@@ -182,7 +182,7 @@ export default function GashaVaultShell() {
                   language === 'am'
                     ? {
                         backgroundColor: 'var(--accent-primary)',
-                        color: '#ffffff',
+                        color: 'var(--accent-fg)',
                       }
                     : { color: 'var(--text-secondary)' }
                 }
@@ -250,7 +250,7 @@ export default function GashaVaultShell() {
                   onClick={() => setActiveTab(id)}
                   aria-current={isActive ? 'page' : undefined}
                   style={{
-                    color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                    color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                   className={`group relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 sm:px-3.5 sm:py-2 ${
                     isActive
@@ -313,7 +313,7 @@ export default function GashaVaultShell() {
                     backgroundColor: 'var(--accent-soft)',
                     color: 'var(--accent-text)',
                   }}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-105 group-hover:bg-[var(--accent-primary)] group-hover:text-white"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-105 group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--accent-fg)]"
                 >
                   <PhoneCall className="h-3.5 w-3.5" />
                 </span>

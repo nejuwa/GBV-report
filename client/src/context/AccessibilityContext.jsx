@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 const TRANSLATIONS = {
   en: {
     appName: 'Smart Calc',
-    vaultTitle: 'Gasha Safe Space',
+    vaultTitle: 'ጋሻ Safe Space',
     panicExit: 'AC / Exit (ESC)',
     headphonesOn: 'Private Audio: ON',
     headphonesOff: 'Discreet Audio: ON',

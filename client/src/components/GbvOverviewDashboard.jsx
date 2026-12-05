@@ -136,7 +136,10 @@ export default function GbvOverviewDashboard() {
           src="/images/hero-sanctuary.jpg"
           alt=""
           aria-hidden="true"
-          style={{ opacity: 'var(--hero-img-opacity)' }}
+          style={{
+            opacity: 'var(--hero-img-opacity)',
+            filter: 'sepia(0.45) hue-rotate(-18deg) saturate(0.85)',
+          }}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300"
         />
         <div
@@ -197,8 +200,11 @@ export default function GbvOverviewDashboard() {
               <button
                 type="button"
                 onClick={() => setActiveTab('report')}
-                style={{ backgroundColor: 'var(--accent-primary)' }}
-                className="group inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-5 sm:py-3 sm:text-sm"
+                style={{
+                  backgroundColor: 'var(--accent-primary)',
+                  color: 'var(--accent-fg)',
+                }}
+                className="group inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:px-5 sm:py-3 sm:text-sm"
               >
                 <FilePlus2 className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                 <span>{isAm ? 'ስም-አልባ ሪፖርት አቅርብ' : 'Submit Anonymous Report'}</span>
@@ -567,8 +573,9 @@ export default function GbvOverviewDashboard() {
                           onClick={() => setActiveTab(item.targetTab)}
                           style={{
                             backgroundColor: 'var(--accent-primary)',
+                            color: 'var(--accent-fg)',
                           }}
-                          className="group mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md"
+                          className="group mt-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md"
                         >
                           <span>{isAm ? 'በደህንነት እርዳታ ያግኙ' : 'Get Help / Report Safely'}</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -658,7 +665,10 @@ export default function GbvOverviewDashboard() {
           src="/images/care-pathway-bg.jpg"
           alt=""
           aria-hidden="true"
-          style={{ opacity: 'var(--pathway-img-opacity)' }}
+          style={{
+            opacity: 'var(--pathway-img-opacity)',
+            filter: 'sepia(0.45) hue-rotate(-18deg) saturate(0.85)',
+          }}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
