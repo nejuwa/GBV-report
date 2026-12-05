@@ -2,36 +2,71 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #fff7f8;
+  --bg-app: #f6f8f7;
+  --bg-header: rgba(255, 255, 255, 0.88);
   --bg-surface: #ffffff;
-  --bg-soft: #fce8ee;
-  --border-subtle: #edc7d2;
-  --text-primary: #321b2b;
-  --text-secondary: #705365;
-  --accent-primary: #8d315b;
-  --accent-soft: #f9e3eb;
+  --bg-soft: #eef3f1;
+  --bg-subtle-hover: #e3ece8;
+  --border-subtle: #dce5e1;
+  --border-strong: #c2d1cb;
+  --text-primary: #0f2426;
+  --text-secondary: #476164;
+  --text-muted: #688184;
+  --accent-primary: #0f766e;
+  --accent-hover: #0d625b;
+  --accent-soft: #e6f4f1;
+  --accent-text: #0f766e;
+  --accent-border: #99d5cd;
+  --urgent-soft: #fff1f2;
+  --urgent-border: #fecdd3;
+  --urgent-text: #be123c;
+  --shadow-card: 0 1px 2px rgba(15, 36, 38, 0.04), 0 4px 16px rgba(15, 36, 38, 0.04);
+  --shadow-elevated: 0 8px 28px rgba(15, 36, 38, 0.08);
 }
 
 [data-theme="dark"] {
-  --bg-app: #21151f;
-  --bg-surface: #30202d;
-  --bg-soft: #412b3b;
-  --border-subtle: #634359;
-  --text-primary: #fff0f5;
-  --text-secondary: #d2b4c4;
-  --accent-primary: #e48aaa;
-  --accent-soft: rgba(228, 138, 170, 0.16);
+  --bg-app: #0b1215;
+  --bg-header: rgba(14, 23, 27, 0.86);
+  --bg-surface: #111c20;
+  --bg-soft: #17262c;
+  --bg-subtle-hover: #1e3138;
+  --border-subtle: rgba(148, 179, 184, 0.14);
+  --border-strong: rgba(148, 179, 184, 0.25);
+  --text-primary: #edf4f5;
+  --text-secondary: #9eb4b8;
+  --text-muted: #789095;
+  --accent-primary: #0d9488;
+  --accent-hover: #14b8a6;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-text: #2dd4bf;
+  --accent-border: rgba(45, 212, 191, 0.28);
+  --urgent-soft: rgba(244, 63, 94, 0.12);
+  --urgent-border: rgba(244, 63, 94, 0.28);
+  --urgent-text: #fda4af;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 20px rgba(0, 0, 0, 0.22);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.38);
 }
 
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-app);
-    color: var(--text-primary);
+    background-color: #090d16;
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .font-mono-tabular {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
