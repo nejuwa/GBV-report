@@ -81,6 +81,19 @@ const ETHIOPIAN_REGIONS_CITIES = [
   { value: 'Other', en: 'Other Region / Rural Area', am: 'ሌላ ክልል / ገጠር አካባቢ' },
 ];
 
+async function encryptDescriptionClientSide(plainText) {
+  const text = (plainText || '').trim() || 'No additional details provided.';
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const encoded = new TextEncoder().encode(text);
+  const cipherBuffer = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+  const toBase64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  return {
+    description_encrypted: toBase64(cipherBuffer),
+    description_iv: toBase64(iv),
+  };
+}
+
 export default function AnonymousReportPanel() {
   const { lang } = useAccessibility();
   const { setUnlockedCase, setActiveTab } = useVault();
@@ -174,6 +187,7 @@ export default function AnonymousReportPanel() {
 
     setSubmitting(true);
     try {
+      const { description_encrypted, description_iv } = await encryptDescriptionClientSide(description);
       const payload = {
         reporter_type: reporterRole,
         incident_type: violenceType,
@@ -186,7 +200,8 @@ export default function AnonymousReportPanel() {
         consent_scope:
           CONSENT_SCOPES.find((cs) => cs.id === consentScope)?.values || ['medical_only', 'psychosocial'],
         region,
-        description: description.trim() || undefined,
+        description_encrypted,
+        description_iv,
         pin,
         duress_pin: duressPin || undefined,
         latitude: coords?.lat,
