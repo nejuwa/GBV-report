@@ -140,8 +140,12 @@ CREATE TABLE IF NOT EXISTS public.responders (
     role IN (
       'super_admin',
       'case_worker',
+      'medical_staff',
       'medical_officer',
       'legal_officer',
+      'police_officer',
+      'shelter_coordinator',
+      'psychosocial_counselor',
       'policy_analyst'
     )
   ),

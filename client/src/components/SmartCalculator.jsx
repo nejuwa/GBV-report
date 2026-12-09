@@ -158,6 +158,11 @@ export default function SmartCalculator() {
 
   const handleEquals = useCallback(() => {
     // Check secret unlock sequence (e.g., 1995=)
+    if (!operator && display === '9999') {
+      window.location.assign('/responder');
+      return;
+    }
+
     if (!operator && isSecretUnlockSequence(display, secretCode)) {
       setDisplay('0');
       unlockVault('overview');

@@ -79,4 +79,49 @@ export const api = {
     if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
     return data;
   },
+  responderLogin: (email, password) =>
+    request('/responder/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  responderMe: (token) =>
+    request('/responder/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  responderQueue: (token, params = '') =>
+    request(`/responder/queue${params}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  responderCase: (token, caseCode) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  responderSendMessage: (token, caseCode, message_body, is_internal_note = false) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ message_body, is_internal_note }),
+    }),
+  responderUpdateStatus: (token, caseCode, payload) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}/status`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+  responderCreateReferral: (token, caseCode, payload) =>
+    request(`/responder/reports/${encodeURIComponent(caseCode)}/referrals`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+  responderOrganizations: (token) =>
+    request('/responder/organizations', {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  responderCreateStaff: (token, payload) =>
+    request('/responder/staff', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
 };

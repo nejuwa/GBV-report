@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const TRANSLATIONS = {
   en: {
@@ -51,6 +51,33 @@ const TRANSLATIONS = {
     pinMaskedLabel: 'አራት አሃዝ PIN ገብቷል',
     caseCodeMaskedLabel: 'የተጠበቀ የጉዳይ ኮድ',
   },
+  om: {
+    vaultTitle: 'Gasha — Deeggarsa Iccitii',
+    quickExit: 'Bahiinsa Ariifachiisaa',
+    langLabel: 'EN / አማ / OM',
+    discreetOn: 'Sagalee Iccitii: Cufaa',
+    discreetOff: 'Sagalee Iccitii: Banaa',
+    headphonesOn: 'Sagalee Iccitii: Banaa',
+    headphonesOff: 'Sagalee Iccitii: Cufaa',
+    tabs: {
+      overview: 'Ibsa Waliigalaa',
+      sos: 'SOS Ariifachiisaa',
+      support: 'Deeggarsa Barbaadi',
+      legal: 'Mirga Seeraa',
+      report: 'Gabaasa Iccitii',
+      inbox: 'Sanduuqa Dhimmaa',
+      safety: 'Karoora Nageenyaa',
+    },
+    hotlines: {
+      police: 'Poolisii',
+      ambulance: 'Ambulaansii',
+      ewla: 'Deeggarsa Seeraa EWLA',
+      wegen: 'Wegen HIV PEP fi Fayyaa',
+    },
+    calculatorResetAnnouncement: 'Calculator reset',
+    pinMaskedLabel: 'Lakkoofsa iccitii afur galfameera',
+    caseCodeMaskedLabel: 'Koodii dhimmaa eegame',
+  },
 };
 
 const AccessibilityContext = createContext(null);
@@ -74,15 +101,65 @@ export function AccessibilityProvider({ children }) {
 
   const toggleLanguage = useCallback(() => {
     setLanguage((prev) => {
-      const next = prev === 'en' ? 'am' : 'en';
-      announce(next === 'am' ? 'Language switched to Amharic' : 'Language switched to English');
+      const next = prev === 'en' ? 'am' : prev === 'am' ? 'om' : 'en';
+      const label =
+        next === 'am'
+          ? 'Language switched to Amharic'
+          : next === 'om'
+            ? 'Afaan Oromoo selected'
+            : 'Language switched to English';
+      announce(label);
       return next;
     });
   }, [announce]);
 
-  const toggleDiscreetAudio = useCallback(() => {
-    setDiscreetAudioMode((prev) => !prev);
+  const speakText = useCallback((text) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text.slice(0, 3500));
+    window.speechSynthesis.speak(utterance);
   }, []);
+
+  const readVisibleScreen = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    const target = document.querySelector('main') || document.body;
+    const text = (target?.innerText || '').replace(/\s+/g, ' ').trim();
+    if (text) {
+      speakText(text);
+    }
+  }, [speakText]);
+
+  useEffect(() => {
+    if (discreetAudioMode || typeof document === 'undefined') return undefined;
+    const handleFocus = (e) => {
+      const el = e.target;
+      const label =
+        el?.getAttribute?.('aria-label') ||
+        el?.innerText ||
+        el?.placeholder ||
+        '';
+      const clean = String(label).replace(/\s+/g, ' ').trim();
+      if (clean && clean.length < 180) {
+        speakText(clean);
+      }
+    };
+    document.addEventListener('focusin', handleFocus);
+    return () => document.removeEventListener('focusin', handleFocus);
+  }, [discreetAudioMode, speakText]);
+
+  const toggleDiscreetAudio = useCallback(() => {
+    setDiscreetAudioMode((prev) => {
+      const nextSilent = !prev;
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        if (nextSilent) {
+          window.speechSynthesis.cancel();
+        } else {
+          setTimeout(() => readVisibleScreen(), 80);
+        }
+      }
+      return nextSilent;
+    });
+  }, [readVisibleScreen]);
 
   const t = TRANSLATIONS[language] || TRANSLATIONS.en;
 

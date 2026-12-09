@@ -10,6 +10,7 @@ import {
 } from '../utils/caseCrypto.js';
 import { evaluateClinicalTriage } from '../utils/clinicalTriage.js';
 import { encryptField, decryptField } from '../utils/fieldCrypto.js';
+import { enrichMessagesWithAttribution } from '../utils/stakeholderAttribution.js';
 
 const router = express.Router();
 
@@ -369,7 +370,7 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
     const [messagesRes, referralsRes] = await Promise.all([
       supabaseAdmin
         .from('report_messages')
-        .select('id, sender_type, message_body, is_read, created_at')
+        .select('id, sender_type, responder_id, message_body, is_read, created_at')
         .eq('report_id', report.id)
         .order('created_at', { ascending: true }),
       supabaseAdmin
@@ -388,10 +389,13 @@ router.post('/reports/lookup', strictAuthLimiter, async (req, res, next) => {
       return next(referralsRes.error);
     }
 
-    const decryptedMessages = (messagesRes.data || []).map((msg) => ({
-      ...msg,
-      message_body: decryptField(msg.message_body, report.case_code),
-    }));
+    const decryptedMessages = await enrichMessagesWithAttribution(
+      (messagesRes.data || []).map((msg) => ({
+        ...msg,
+        message_body: decryptField(msg.message_body, report.case_code),
+      })),
+      supabaseAdmin
+    );
 
     return res.status(200).json({
       mode: 'primary',
@@ -453,7 +457,7 @@ router.post('/reports/unlock', strictAuthLimiter, async (req, res, next) => {
       await Promise.all([
         supabaseAdmin
           .from('report_messages')
-          .select('id, sender_type, message_body, is_read, created_at')
+          .select('id, sender_type, responder_id, message_body, is_read, created_at')
           .eq('report_id', report.id)
           .order('created_at', { ascending: true }),
         supabaseAdmin
@@ -514,7 +518,7 @@ router.post('/reports/unlock', strictAuthLimiter, async (req, res, next) => {
         status: report.status,
         created_at: report.created_at,
         updated_at: report.updated_at,
-        messages: messagesRes.data || [],
+        messages: await enrichMessagesWithAttribution(messagesRes.data || [], supabaseAdmin),
         evidence_files: evidenceRes.data || [],
         referrals: referralsRes.data || [],
         safety_plan: safetyPlanRes.data || null,

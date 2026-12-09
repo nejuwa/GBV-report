@@ -1,9 +1,15 @@
 import express from 'express';
+import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '../config/supabase.js';
-import { generalApiLimiter } from '../middleware/rateLimiter.js';
+import { generalApiLimiter, strictAuthLimiter } from '../middleware/rateLimiter.js';
 import { requireResponderAuth, requireRoles } from '../middleware/responderAuth.js';
 import { logResponderAudit } from '../utils/auditLogger.js';
 import { encryptField, decryptField } from '../utils/fieldCrypto.js';
+import {
+  canResponderMessageCase,
+  enrichMessagesWithAttribution,
+  ROLE_LABELS,
+} from '../utils/stakeholderAttribution.js';
 
 const router = express.Router();
 
@@ -92,6 +98,71 @@ async function fetchActiveSosBeacons(caseCodes) {
   return data || [];
 }
 
+/**
+ * POST /api/responder/login
+ * Authenticates a verified responder via Supabase Auth and returns their JWT + responder profile.
+ */
+router.post('/login', strictAuthLimiter, async (req, res, next) => {
+  try {
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const authClient = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_ANON_KEY,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    );
+
+    const { data, error } = await authClient.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
+
+    if (error || !data?.session?.access_token || !data?.user) {
+      return res.status(401).json({ error: error?.message || 'Invalid email or password.' });
+    }
+
+    const { data: responder, error: respError } = await supabaseAdmin
+      .from('responders')
+      .select('id, full_name, role, organization_id, is_active, is_2fa_enabled, organizations(name)')
+      .eq('auth_user_id', data.user.id)
+      .maybeSingle();
+
+    if (respError) {
+      return next(respError);
+    }
+    if (!responder || responder.is_active === false) {
+      return res.status(403).json({
+        error: 'Account not provisioned or deactivated by Super Admin.',
+      });
+    }
+    if (responder.is_2fa_enabled === false) {
+      return res.status(403).json({
+        error: '2FA verification required before portal access.',
+      });
+    }
+
+    return res.status(200).json({
+      token: data.session.access_token,
+      access_token: data.session.access_token,
+      responder: {
+        id: responder.id,
+        full_name: responder.full_name,
+        email: data.user.email,
+        role: responder.role,
+        organization_id: responder.organization_id,
+        organization_name: responder.organizations?.name || null,
+        is_2fa_enabled: responder.is_2fa_enabled,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.use(generalApiLimiter, requireResponderAuth);
 
 /**
@@ -128,6 +199,27 @@ router.get('/me', async (req, res, next) => {
  * GET /api/responder/queue
  * Urgency & 72-Hour PEP priority triage queue with active SOS beacons.
  */
+/**
+ * GET /api/responder/organizations
+ * Lists verified Ethiopian support organizations for referral dispatch and staff registration.
+ */
+router.get('/organizations', requireRoles(...CASE_RESPONDER_ROLES), async (req, res, next) => {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('organizations')
+      .select('id, name, org_type, region, city, contact_phone')
+      .order('name', { ascending: true });
+
+    if (error) {
+      return next(error);
+    }
+
+    return res.status(200).json({ organizations: data || [] });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.get('/queue', requireRoles(...CASE_RESPONDER_ROLES), async (req, res, next) => {
   try {
     const { status, urgency_level, requires_pep_72h, region, city } = req.query;
@@ -171,7 +263,12 @@ router.get('/queue', requireRoles(...CASE_RESPONDER_ROLES), async (req, res, nex
       return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
     });
 
-    const beacons = await fetchActiveSosBeacons(reports.map((r) => r.case_code));
+    let beacons = [];
+    try {
+      beacons = await fetchActiveSosBeacons(reports.map((r) => r.case_code));
+    } catch {
+      beacons = [];
+    }
     const beaconsByCase = new Map();
     for (const b of beacons) {
       if (!beaconsByCase.has(b.case_code)) {
@@ -231,7 +328,7 @@ router.get(
         supabaseAdmin
           .from('referrals')
           .select(
-            'id, service_needed, urgency_notes, status, sla_deadline, accepted_at, sla_breached, created_at, organizations(id, name, org_type, region, city, contact_phone)'
+            'id, service_needed, urgency_notes, status, sla_deadline, accepted_at, sla_breached, created_at, organizations!referrals_to_organization_id_fkey(id, name, org_type, region, city, contact_phone)'
           )
           .eq('report_id', report.id)
           .order('created_at', { ascending: false }),
@@ -259,10 +356,13 @@ router.get(
         safe_contact_window: decryptField(report.safe_contact_window, report.case_code),
       };
 
-      const decryptedMessages = (messagesRes.data || []).map((msg) => ({
-        ...msg,
-        message_body: decryptField(msg.message_body, report.case_code),
-      }));
+      const decryptedMessages = await enrichMessagesWithAttribution(
+        (messagesRes.data || []).map((msg) => ({
+          ...msg,
+          message_body: decryptField(msg.message_body, report.case_code),
+        })),
+        supabaseAdmin
+      );
 
       return res.status(200).json({
         report: decryptedReport,
@@ -362,7 +462,7 @@ router.post(
 
       const { data: report, error: findError } = await supabaseAdmin
         .from('reports')
-        .select('id, case_code')
+        .select('id, case_code, consent_scope')
         .eq('case_code', caseCode)
         .maybeSingle();
 
@@ -371,6 +471,16 @@ router.post(
       }
       if (!report) {
         return res.status(404).json({ error: 'Case not found' });
+      }
+
+      const { data: activeReferrals } = await supabaseAdmin
+        .from('referrals')
+        .select('to_organization_id, status')
+        .eq('report_id', report.id);
+
+      const permission = canResponderMessageCase(req.responder, report, activeReferrals || []);
+      if (!permission.allowed) {
+        return res.status(403).json({ error: permission.reason });
       }
 
       const { data: message, error: insertError } = await supabaseAdmin
@@ -393,13 +503,19 @@ router.post(
         action: 'SEND_RESPONDER_MESSAGE',
         targetTable: 'report_messages',
         targetId: message.id,
-        metadata: { case_code: report.case_code },
+        metadata: {
+          case_code: report.case_code,
+          role: req.responder.role,
+          organization_id: req.responder.organization_id || null,
+        },
       });
 
       return res.status(201).json({
         message: {
           ...message,
           message_body: decryptField(message.message_body, report.case_code),
+          sender_role: req.responder.role,
+          sender_role_label: ROLE_LABELS[req.responder.role] || 'Verified Responder',
         },
       });
     } catch (err) {
@@ -704,8 +820,12 @@ router.post('/staff', requireRoles('super_admin'), async (req, res, next) => {
     const VALID_ROLES = new Set([
       'super_admin',
       'case_worker',
+      'medical_staff',
       'medical_officer',
       'legal_officer',
+      'police_officer',
+      'shelter_coordinator',
+      'psychosocial_counselor',
       'policy_analyst',
     ]);
 
@@ -743,7 +863,7 @@ router.post('/staff', requireRoles('super_admin'), async (req, res, next) => {
 
     if (insertErr) {
       await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
-      return next(insertErr);
+      return res.status(400).json({ error: insertErr.message || 'Failed to create responder record.' });
     }
 
     await logResponderAudit({

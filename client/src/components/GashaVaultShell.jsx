@@ -48,7 +48,7 @@ export default function GashaVaultShell() {
   const { activeTab, setActiveTab, triggerPanicExit, unlockedCase } = useVault();
   const {
     language,
-    toggleLanguage,
+    setLanguage,
     discreetAudioMode,
     toggleDiscreetAudio,
     t,
@@ -163,44 +163,39 @@ export default function GashaVaultShell() {
               })}
             </div>
 
-            {/* EN | አማ Bilingual Pill */}
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              aria-label="Toggle English or Amharic"
+            {/* EN | አማ | OM Trilingual Pill */}
+            <div
+              role="group"
+              aria-label="Select language"
               style={{
                 backgroundColor: 'var(--bg-soft)',
                 borderColor: 'var(--border-subtle)',
               }}
-              className="flex cursor-pointer items-center rounded-full border p-0.5 text-xs font-semibold"
+              className="flex items-center rounded-full border p-0.5 text-xs font-semibold"
             >
-              <span
-                style={
-                  language === 'en'
-                    ? {
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--accent-fg)',
-                      }
-                    : { color: 'var(--text-secondary)' }
-                }
-                className="rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
-              >
-                EN
-              </span>
-              <span
-                style={
-                  language === 'am'
-                    ? {
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--accent-fg)',
-                      }
-                    : { color: 'var(--text-secondary)' }
-                }
-                className="rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
-              >
-                አማ
-              </span>
-            </button>
+              {[
+                { code: 'en', label: 'EN' },
+                { code: 'am', label: 'አማ' },
+                { code: 'om', label: 'OM' },
+              ].map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLanguage(item.code)}
+                  style={
+                    language === item.code
+                      ? {
+                          backgroundColor: 'var(--accent-primary)',
+                          color: 'var(--accent-fg)',
+                        }
+                      : { color: 'var(--text-secondary)' }
+                  }
+                  className="cursor-pointer rounded-full px-2 py-1 transition-colors duration-150 sm:px-2.5"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
 
             {/* Discreet Screen-Reader Audio Toggle */}
             <button

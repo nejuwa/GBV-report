@@ -5,6 +5,7 @@ import { VaultProvider, useVault } from './context/VaultContext.jsx';
 import SmartCalculator from './components/SmartCalculator.jsx';
 import GashaVaultShell from './components/GashaVaultShell.jsx';
 import SosBeaconViewer from './components/SosBeaconViewer.jsx';
+import StakeholderPortal from './components/responder/StakeholderPortal.jsx';
 
 function AppRouter() {
   const { isUnlocked } = useVault();
@@ -15,20 +16,8 @@ function AppRouter() {
     return <SosBeaconViewer token={token} />;
   }
 
-  if (pathname.startsWith('/responder')) {
-    return (
-      <main
-        role="main"
-        className="min-h-screen bg-[#090d16] p-8 text-slate-100 flex items-center justify-center"
-      >
-        <div className="max-w-md rounded-2xl border border-cyan-500/25 bg-slate-900/90 p-6 text-center">
-          <h1 className="text-lg font-bold text-white">Gasha Responder Portal</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Side B 2FA Responder Portal will be wired in Phase 8.
-          </p>
-        </div>
-      </main>
-    );
+  if (pathname.startsWith('/responder') || pathname.startsWith('/responders')) {
+    return <StakeholderPortal />;
   }
 
   return (
