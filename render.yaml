@@ -7,7 +7,7 @@ services:
     buildCommand: npm install
     startCommand: node src/index.js
     envVars:
-      - key: NODE_ENV
+      - key: NODE_ENV       
         value: production
       - key: SUPABASE_URL
         sync: false
