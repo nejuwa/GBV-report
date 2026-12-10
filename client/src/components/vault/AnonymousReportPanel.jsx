@@ -95,9 +95,9 @@ async function encryptDescriptionClientSide(plainText) {
 }
 
 export default function AnonymousReportPanel() {
-  const { lang } = useAccessibility();
+  const { language } = useAccessibility();
   const { setUnlockedCase, setActiveTab } = useVault();
-  const isAm = lang === 'am';
+  const isAm = language === 'am';
 
   const [reporterRole, setReporterRole] = useState('survivor');
   const [violenceType, setViolenceType] = useState('physical_violence');

@@ -6,16 +6,18 @@ import { useVault } from '../../context/VaultContext';
 import { api } from '../../services/api';
 
 const DEFAULT_CHECKLIST = [
-  { id: 'id_docs', en: 'National ID / Kebele ID & Birth Certificates', am: 'መታወቂያ / የቀበሌ መታወቂያ እና የልደት ሰርተፊኬት', done: false },
-  { id: 'cash', en: 'Emergency Cash & Mobile Money Access', am: 'የድንገተኛ ጊዜ ገንዘብ', done: false },
-  { id: 'meds', en: 'Essential Medications & Prescriptions', am: 'አስፈላጊ መድሃኒቶች', done: false },
-  { id: 'keys', en: 'Spare House Keys & Charged Power Bank', am: 'ተጨማሪ ቁልፎች እና ቻርጅ የተደረገ ፓወር ባንክ', done: false },
+  { id: 'id_docs', en: 'National ID / Kebele ID & Birth Certificates', am: 'መታወቂያ / የቀበሌ መታወቂያ እና የልደት ሰርተፊኬት', om: 'IDIFY National / Kebele ID & certificate', done: false },
+  { id: 'cash', en: 'Emergency Cash & Mobile Money Access', am: 'የድንገተኛ ጊዜ ገንዘብ', om: 'Maallaqa emergencies & Mobile Money Labsii', done: false },
+  { id: 'meds', en: 'Essential Medications & Prescriptions', am: 'አስፈላጊ መድሃኒቶች', om: 'Malammoo barbaachisaa & prescription', done: false },
+  { id: 'keys', en: 'Spare House Keys & Charged Power Bank', am: 'ተጨማሪ ቁልፎች እና ቻርጅ የተደረገ ፓወር ባንክ', om: 'Kileebii spare & Power Bank charged', done: false },
 ];
 
 export default function SafetyPlanPanel() {
-  const { lang } = useAccessibility();
+  const { language } = useAccessibility();
   const { unlockedCase, trustedContacts, setTrustedContacts } = useVault();
-  const isAm = lang === 'am';
+  const isAm = language === 'am';
+  const isOm = language === 'om';
+  const L = (en, am, om) => (isAm ? am : isOm && om ? om : en);
 
   const [safeContacts, setSafeContacts] = useState(trustedContacts || []);
   const [contactInput, setContactInput] = useState('');
@@ -78,16 +80,20 @@ export default function SafetyPlanPanel() {
           </div>
           <div>
             <h2 className="text-lg font-bold text-[var(--text-primary)]">
-              {isAm ? 'የግል የደህንነት እቅድ' : 'Personal Safety Plan'}
+              {L('Personal Safety Plan', 'የግል የደህንነት እቅድ', 'Karoora Nageenyaa')}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
               {unlockedCase?.case_code
-                ? isAm
-                  ? `ከጉዳይ ${unlockedCase.case_code} ጋር የተያያዘ`
-                  : `Synced with encrypted case ${unlockedCase.case_code}`
-                : isAm
-                  ? 'በጊዜያዊ ማህደረ ትውስታ ውስጥ ብቻ የተቀመጠ (ከመውጣትዎ በፊት ይጠፋል)'
-                  : 'Stored in memory only (wipes on Quick Exit)'}
+                ? L(
+                    `Synced with encrypted case ${unlockedCase.case_code}`,
+                    `ከጉዳይ ${unlockedCase.case_code} ጋር የተያያዘ`,
+                    `Dhimmoota ${unlockedCase.case_code} waliin walqabate`
+                  )
+                : L(
+                    'Stored in memory only (wipes on Quick Exit)',
+                    'በጊዜያዊ ማህደረ ትውስታ ውስጥ ብቻ የተቀመጠ (ከመውጣትዎ በፊት ይጠፋል)',
+                    'Karaa memory qofa (bahiinsa ariifachiisaa instantly erase)'
+                  )}
             </p>
           </div>
         </div>
@@ -100,7 +106,7 @@ export default function SafetyPlanPanel() {
           className="px-4 py-2 rounded-2xl bg-[var(--accent-primary)] text-[#042F32] font-bold text-xs flex items-center gap-1.5 shrink-0"
         >
           {savedNotice ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-          {savedNotice ? (isAm ? 'ተቀምጧል' : 'Saved') : isAm ? 'አስቀምጥ' : 'Save Plan'}
+          {savedNotice ? L('Saved', 'ተቀምጧል', 'Olkaa’eera') : L('Save Plan', 'አስቀምጥ', 'Karoora olkaa')}
         </motion.button>
       </div>
 
@@ -108,7 +114,7 @@ export default function SafetyPlanPanel() {
         {/* Emergency Bag Checklist */}
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-3">
           <h3 className="text-sm font-bold text-[var(--text-primary)]">
-            {isAm ? 'የድንገተኛ ጊዜ ቦርሳ ዝርዝር' : 'Emergency Bag Checklist'}
+            {L('Emergency Bag Checklist', 'የድንገተኛ ጊዜ ቦርሳ ዝርዝር', 'Checklist boorsaa emergencies')}
           </h3>
           <div className="space-y-2">
             {checklist.map((item) => (
@@ -123,7 +129,7 @@ export default function SafetyPlanPanel() {
                   className="w-4 h-4 accent-emerald-400"
                 />
                 <span className={`text-xs ${item.done ? 'line-through text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>
-                  {isAm ? item.am : item.en}
+                  {L(item.en, item.am, item.om)}
                 </span>
               </label>
             ))}
@@ -133,7 +139,7 @@ export default function SafetyPlanPanel() {
         {/* Safe Contacts & Exit Route */}
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
           <h3 className="text-sm font-bold text-[var(--text-primary)]">
-            {isAm ? 'የታመኑ ሰዎች እና የመውጫ መንገድ' : 'Trusted Contacts & Safe Exit'}
+            {L('Trusted Contacts & Safe Exit', 'የታመኑ ሰዎች እና የመውጫ መንገድ', 'Contacts fudhatamaa & ba’iinsa ammanaa')}
           </h3>
 
           <div className="flex gap-2">
@@ -141,7 +147,7 @@ export default function SafetyPlanPanel() {
               type="text"
               value={contactInput}
               onChange={(e) => setContactInput(e.target.value)}
-              placeholder={isAm ? 'የታመነ ሰው ስም / ስልክ' : 'Trusted person name / note'}
+              placeholder={L('Trusted person name / note', 'የታመነ ሰው ስም / ስልክ', 'Maqaa nama fudhatamaa / note')}
               className="flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-soft)] px-3.5 py-2 text-xs text-[var(--text-primary)]"
             />
             <button
@@ -173,13 +179,13 @@ export default function SafetyPlanPanel() {
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-[var(--text-secondary)]">
-              {isAm ? 'አስተማማኝ የመውጫ መንገድ / መጠለያ' : 'Safe Exit Route / Meeting Spot'}
+              {L('Safe Exit Route / Meeting Spot', 'አስተማማኝ የመውጫ መንገድ / መጠለያ', 'Daandii ba’iinsa ammanaa / iddoo walitti dabarsuu')}
             </label>
             <textarea
               rows={3}
               value={exitRoute}
               onChange={(e) => setExitRoute(e.target.value)}
-              placeholder={isAm ? 'በድንገተኛ ጊዜ የሚሄዱበት ቦታ...' : 'Where to go if you need to leave quickly...'}
+              placeholder={L('Where to go if you need to leave quickly...', 'በድንገተኛ ጊዜ የሚሄዱበት ቦታ...', 'Iddoo deemu si barbaachise gubbii...')}
               className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-soft)] px-3.5 py-2 text-xs text-[var(--text-primary)]"
             />
           </div>

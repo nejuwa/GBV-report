@@ -52,7 +52,9 @@ const TRANSLATIONS = {
     caseCodeMaskedLabel: 'የተጠበቀ የጉዳይ ኮድ',
   },
   om: {
+    appName: 'Smart Calc',
     vaultTitle: 'Gasha — Deeggarsa Iccitii',
+    panicExit: 'Bahiinsa / Ariifachiisa (ESC)',
     quickExit: 'Bahiinsa Ariifachiisaa',
     langLabel: 'EN / አማ / OM',
     discreetOn: 'Sagalee Iccitii: Cufaa',
@@ -74,7 +76,7 @@ const TRANSLATIONS = {
       ewla: 'Deeggarsa Seeraa EWLA',
       wegen: 'Wegen HIV PEP fi Fayyaa',
     },
-    calculatorResetAnnouncement: 'Calculator reset',
+    calculatorResetAnnouncement: 'Herregaan haqune',
     pinMaskedLabel: 'Lakkoofsa iccitii afur galfameera',
     caseCodeMaskedLabel: 'Koodii dhimmaa eegame',
   },

@@ -35,12 +35,12 @@ const ETHIOPIAN_CITIES = [
 ];
 
 const SERVICE_FILTERS = [
-  { id: 'is_24_7', labelEn: '24/7 Open', labelAm: '24/7 ክፍት', icon: Clock },
-  { id: 'pep', labelEn: '72h HIV PEP Medical', labelAm: '72 ሰዓት HIV PEP', icon: HeartPulse },
-  { id: 'shelter', labelEn: 'Safe Shelter', labelAm: 'ደህንነቱ የተጠበቀ መጠለያ', icon: Shield },
-  { id: 'legal_aid', labelEn: 'Free Legal Aid (EWLA)', labelAm: 'ነፃ የሕግ ድጋፍ', icon: Scale },
-  { id: 'psychosocial', labelEn: 'Psychosocial Counseling', labelAm: 'የስነ-ልቦና ምክር', icon: HeartHandshake },
-  { id: 'accessible', labelEn: 'Disability Accessible', labelAm: 'ለአካል ጉዳተኞች ተደራሽ', icon: Accessibility },
+  { id: 'is_24_7', labelEn: '24/7 Open', labelAm: '24/7 ክፍት', labelOm: '24/7 bana', icon: Clock },
+  { id: 'pep', labelEn: '72h HIV PEP Medical', labelAm: '72 ሰዓት HIV PEP', labelOm: 'HIV PEP fayyaa sa’aatii 72', icon: HeartPulse },
+  { id: 'shelter', labelEn: 'Safe Shelter', labelAm: 'ደህንነቱ የተጠበቀ መጠለያ', labelOm: 'Mana protection', icon: Shield },
+  { id: 'legal_aid', labelEn: 'Free Legal Aid (EWLA)', labelAm: 'ነፃ የሕግ ድጋፍ', labelOm: 'Deeggarsa seeraa bilisaa (EWLA)', icon: Scale },
+  { id: 'psychosocial', labelEn: 'Psychosocial Counseling', labelAm: 'የስነ-ልቦና ምክር', labelOm: 'Marsariitii sammu', icon: HeartHandshake },
+  { id: 'accessible', labelEn: 'Disability Accessible', labelAm: 'ለአካል ጉዳተኞች ተደራሽ', labelOm: 'Accessible disabilities', icon: Accessibility },
 ];
 
 const FALLBACK_NATIONAL_HOTLINES = [
@@ -86,14 +86,16 @@ const FALLBACK_NATIONAL_HOTLINES = [
   },
 ];
 
-function formatCategoryBadge(category, isAm) {
+function formatCategoryBadge(category, language) {
+  const isAm = language === 'am';
+  const isOm = language === 'om';
   const map = {
-    one_stop_center: isAm ? 'አንድ-ማዕከል' : 'One-Stop Center',
-    shelter: isAm ? 'መጠለያ' : 'Safe Shelter',
-    legal_aid: isAm ? 'የሕግ ድጋፍ' : 'Legal Aid Clinic',
-    hotline: isAm ? 'ብሔራዊ መስመር' : 'National Hotline',
-    psychosocial: isAm ? 'የስነ-ልቦና ድጋፍ' : 'Psychosocial Support',
-    justice_policing: isAm ? 'ፖሊስ እና ፍትሕ' : 'Police & Protection',
+    one_stop_center: isAm ? 'አንድ-ማዕከል' : isOm ? 'Dhaabbata labsiiwwan tokkootti' : 'One-Stop Center',
+    shelter: isAm ? 'መጠለያ' : isOm ? 'Mana protection' : 'Safe Shelter',
+    legal_aid: isAm ? 'የሕግ ድጋፍ' : isOm ? 'Deeggarsa seeraa' : 'Legal Aid Clinic',
+    hotline: isAm ? 'ብሔራዊ መስመር' : isOm ? 'Hotline national' : 'National Hotline',
+    psychosocial: isAm ? 'የስነ-ልቦና ድጋፍ' : isOm ? 'Deeggarsa sammu' : 'Psychosocial Support',
+    justice_policing: isAm ? 'ፖሊስ እና ፍትሕ' : isOm ? 'Poolisii & protection' : 'Police & Protection',
   };
   return map[category] || category || 'Support Center';
 }
@@ -101,6 +103,8 @@ function formatCategoryBadge(category, isAm) {
 export default function SupportDirectoryPanel() {
   const { language, announce } = useAccessibility();
   const isAm = language === 'am';
+  const isOm = language === 'om';
+  const L = (en, am, om) => (isAm ? am : isOm && om ? om : en);
 
   const [selectedCity, setSelectedCity] = useState('All Ethiopia');
   const [activeFilters, setActiveFilters] = useState(new Set());
@@ -147,9 +151,11 @@ export default function SupportDirectoryPanel() {
   const handleFindNearestGps = () => {
     if (!navigator.geolocation) {
       setGpsError(
-        isAm
-          ? 'በዚህ መሣሪያ ላይ GPS አይገኝም። እባክዎ ከተማ ይምረጡ።'
-          : 'GPS is unavailable on this browser. Please select a city below.'
+        L(
+          'GPS is unavailable on this browser. Please select a city below.',
+          'በዚህ መሣሪያ ላይ GPS አይገኝም። እባክዎ ከተማ ይምረጡ።',
+          'GPS MACHINES MBROWSER city galchi.'
+        )
       );
       return;
     }
@@ -171,14 +177,20 @@ export default function SupportDirectoryPanel() {
             }))
           );
           announce(
-            isAm ? 'በአቅራቢያዎ ያሉ ማዕከላት ተገኝተዋል' : 'Nearest support centers loaded',
+            L(
+              'Nearest support centers loaded',
+              'በአቅራቢያዎ ያሉ ማዕከላት ተገኝተዋል',
+              'Labsiiwwan deeggarsa dhiheessaa loaded.'
+            ),
             'polite'
           );
         } catch {
           setGpsError(
-            isAm
-              ? 'የአቅራቢያ ማዕከላትን መጫን አልተቻለም።'
-              : 'Could not load nearest centers. Showing directory.'
+            L(
+              'Could not load nearest centers. Showing directory.',
+              'የአቅራቢያ ማዕከላትን መጫን አልተቻለም።',
+              'Nearest centers maxxansi hin dandeenye. Directory agarsiisi.'
+            )
           );
         } finally {
           setGpsLoading(false);
@@ -187,9 +199,11 @@ export default function SupportDirectoryPanel() {
       () => {
         setGpsLoading(false);
         setGpsError(
-          isAm
-            ? 'የቦታ ፈቃድ አልተሰጠም። ከታች ከተማ ይምረጡ።'
-            : 'Location permission declined. You can filter by city below.'
+          L(
+            'Location permission declined. You can filter by city below.',
+            'የቦታ ፈቃድ አልተሰጠም። ከታች ከተማ ይምረጡ።',
+            'Hayyama iddoo hin kennamne. City filter galchi.'
+          )
         );
       },
       { enableHighAccuracy: false, timeout: 6000 }
@@ -219,12 +233,14 @@ export default function SupportDirectoryPanel() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-bold">
-              {isAm ? 'በአቅራቢያዎ ያሉ የድጋፍ ማዕከላትን ያግኙ' : 'Find Verified Ethiopian Support Centers'}
+              {L('Find Verified Ethiopian Support Centers', 'በአቅራቢያዎ ያሉ የድጋፍ ማዕከላትን ያግኙ', 'Labsiiwwan deeggarsa Itoophiyaa verified barbaadi')}
             </h2>
             <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-sm">
-              {isAm
-                ? 'ነፃ፣ ሚስጥራዊ የሕክምና፣ የሕግ እና የስነ-ልቦና አገልግሎቶች በመላው ኢትዮጵያ።'
-                : 'Free, confidential One-Stop Centers, legal aid, and 24/7 hotlines across Ethiopia.'}
+              {L(
+                'Free, confidential One-Stop Centers, legal aid, and 24/7 hotlines across Ethiopia.',
+                'ነፃ፣ ሚስጥራዊ የሕክምና፣ የሕግ እና የስነ-ልቦና አገልግሎቶች በመላው ኢትዮጵያ።',
+                'Labsiiwwan deeggarsa bilisaa addaa, deeggarsa seeraa fi hotlines 24/7 Itoophiyaa'
+              )}
             </p>
           </div>
 
@@ -245,7 +261,7 @@ export default function SupportDirectoryPanel() {
               <Navigation className="h-4 w-4" />
             )}
             <span>
-              {isAm ? 'በአቅራቢያዬ ያለውን ፈልግ (GPS)' : 'Find Nearest Safe Center (GPS)'}
+              {L('Find Nearest Safe Center (GPS)', 'በአቅራቢያዬ ያለውን ፈልግ (GPS)', 'Labsiiwwan deeggarsa amanaa dhiheessaa barbaadi (GPS)')}
             </span>
           </motion.button>
         </div>
@@ -285,7 +301,7 @@ export default function SupportDirectoryPanel() {
 
         {/* Service Need Filter Chips */}
         <div className="mt-3 flex flex-wrap gap-2">
-          {SERVICE_FILTERS.map(({ id, labelEn, labelAm, icon: Icon }) => {
+          {SERVICE_FILTERS.map(({ id, labelEn, labelAm, labelOm, icon: Icon }) => {
             const isOn = activeFilters.has(id);
             return (
               <button
@@ -309,7 +325,7 @@ export default function SupportDirectoryPanel() {
                 className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition"
               >
                 <Icon className="h-3.5 w-3.5" />
-                <span>{isAm ? labelAm : labelEn}</span>
+                <span>{L(labelEn, labelAm, labelOm)}</span>
               </button>
             );
           })}
@@ -326,7 +342,7 @@ export default function SupportDirectoryPanel() {
           className="rounded-3xl border p-8 text-center text-sm"
         >
           <Loader2 className="mx-auto h-6 w-6 animate-spin" />
-          <p className="mt-2">{isAm ? 'በመጫን ላይ...' : 'Loading support centers...'}</p>
+          <p className="mt-2">{L('Loading support centers...', 'በመጫን ላይ...', 'Labsiiwwan deeggarsa loading...')}</p>
         </div>
       ) : resources.length === 0 ? (
         /* Graceful Unlisted City & Offline Fallback */
@@ -338,14 +354,18 @@ export default function SupportDirectoryPanel() {
           className="rounded-3xl border p-6"
         >
           <h3 className="text-base font-bold">
-            {isAm
-              ? 'በዚህ ከተማ ቀጥታ ማዕከል አልተገኘም — ነገር ግን 24/7 ብሔራዊ መስመሮች ክፍት ናቸው'
-              : `No local database center listed for "${selectedCity}" — 24/7 National Hotlines Are Ready`}
+            {L(
+              `No local database center listed for "${selectedCity}" — 24/7 National Hotlines Are Ready`,
+              `በዚህ ከተማ ቀጥታ ማዕከል አልተገኘም — ነገር ግን 24/7 ብሔራዊ መስመሮች ክፍት ናቸው`,
+              `"${selectedCity}" keessatti labsiiwwan deeggarsa galfameera — hotlines 24/7 national.`
+            )}
           </h3>
           <p style={{ color: 'var(--text-secondary)' }} className="mt-1 text-sm">
-            {isAm
-              ? 'ከታች ያሉትን ነፃ የኢትዮጵያ ብሔራዊ የአደጋ ጊዜ መስመሮች በቀጥታ መደወል ይችላሉ።'
-              : 'You are never alone. Call any of Ethiopia’s free national hotlines below for immediate guidance:'}
+            {L(
+              'You are never alone. Call any of Ethiopia’s free national hotlines below for immediate guidance:',
+              'ከታች ያሉትን ነፃ የኢትዮጵያ ብሔራዊ የአደጋ ጊዜ መስመሮች በቀጥታ መደወል ይችላሉ።',
+              'Yaada addaa: hotlines national Itoophiyaa bilisaa gadii immediate gorsa:'
+            )}
           </p>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             {nationalHotlines.map((hotline) => (
@@ -361,7 +381,7 @@ export default function SupportDirectoryPanel() {
                 <div>
                   <p className="text-sm font-bold">{hotline.name}</p>
                   <p style={{ color: 'var(--text-secondary)' }} className="text-xs">
-                    {hotline.is_24_7 ? '24/7 Free' : 'Free Legal Aid'}
+                    {hotline.is_24_7 ? '24/7 Free' : L('Free Legal Aid', 'ነፃ የሕግ ድጋፍ', 'Deeggarsa seeraa bilisaa')}
                   </p>
                 </div>
                 <span
@@ -423,7 +443,7 @@ export default function SupportDirectoryPanel() {
                         }}
                         className="rounded-full px-3 py-1 text-xs font-bold"
                       >
-                        {formatCategoryBadge(item.category, isAm)}
+                        {formatCategoryBadge(item.category, language)}
                       </span>
 
                       {hasDistance && (
@@ -435,8 +455,8 @@ export default function SupportDirectoryPanel() {
                           }`}
                         >
                           {isClosest
-                            ? `Closest to You • ${item.distance_km} km`
-                            : `${item.distance_km} km away`}
+                            ? L('Closest to You', 'አቅራቢያዎ', 'Dhiheessaa atiitti') + ` • ${item.distance_km} km`
+                            : `${item.distance_km} km ` + L('away', 'ርቀት', 'fagaate')}
                         </span>
                       )}
                     </div>
@@ -459,22 +479,22 @@ export default function SupportDirectoryPanel() {
                     <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                       {item.is_24_7 && (
                         <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-emerald-700">
-                          24/7 Emergency
+                          {L('24/7 Emergency', '24/7 አደጋ ጊዜ', 'Zaroo 24/7')}
                         </span>
                       )}
                       {hasPep && (
                         <span className="rounded-lg bg-rose-500/15 px-2.5 py-1 text-rose-700">
-                          Free HIV PEP
+                          {L('Free HIV PEP', 'ነፃ HIV PEP', 'HIV PEP bilisaa')}
                         </span>
                       )}
                       {item.category === 'legal_aid' && (
                         <span className="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-indigo-700">
-                          Legal Aid
+                          {L('Legal Aid', 'የሕግ ድጋፍ', 'Deeggarsa seeraa')}
                         </span>
                       )}
                       {item.disability_accessible && (
                         <span className="rounded-lg bg-cyan-500/15 px-2.5 py-1 text-cyan-700">
-                          Accessible
+                          {L('Accessible', 'ተደራሽ', 'Accessible')}
                         </span>
                       )}
                     </div>
@@ -487,9 +507,11 @@ export default function SupportDirectoryPanel() {
                       }}
                       className="mt-3 rounded-xl px-3 py-2 text-xs"
                     >
-                      {isAm
-                        ? 'ነፃ፣ ሚስጥራዊ እና ያለ ቀጠሮ በቀጥታ መቅረብ የሚችሉበት አገልግሎት።'
-                        : 'Free, strictly confidential, and walk-in friendly — no police report required for care.'}
+                      {L(
+                        'Free, strictly confidential, and walk-in friendly — no police report required for care.',
+                        'ነፃ፣ ሚስጥራዊ እና ያለ ቀጠሮ በቀጥታ መቅረብ የሚችሉበት አገልግሎት።',
+                        'Bilisaa addaa carraaLabsiiPIN'
+                      )}
                     </p>
                   </div>
 
